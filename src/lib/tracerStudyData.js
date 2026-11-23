@@ -6,12 +6,17 @@
  */
 
 export const TRACER_DATA_SOURCE_INFO = {
-  fileName: "LAPORAN TRACER STUDY.xlsx",
-  filePath: "/data/LAPORAN TRACER STUDY.xlsx",
-  fileSize: "52.1 KB",
-  availableYears: ["2025", "2024", "2023", "2022"],
-  latestYear: "2025",
-  lastUpdated: "Maret 2025"
+  "fileName": "LAPORAN TRACER STUDY.xlsx",
+  "filePath": "/data/LAPORAN TRACER STUDY.xlsx",
+  "fileSize": "52.1 KB",
+  "availableYears": [
+    "2025",
+    "2024",
+    "2023",
+    "2022"
+  ],
+  "latestYear": "2025",
+  "lastUpdated": "November 2026"
 };
 
 export const TRACER_YEARLY_DATA = {
@@ -165,7 +170,7 @@ export const TRACER_YEARLY_DATA = {
       },
       {
         "no": 7,
-        "prodi": "D3 Metrologi dan Instrumentasi",
+        "prodi": "D3 Metrologi dan Instrumensasi",
         "lulusan": 75,
         "bekerja": 9,
         "belumMemungkinkan": 5,
@@ -459,7 +464,7 @@ export const TRACER_YEARLY_DATA = {
       },
       {
         "no": 7,
-        "prodi": "D3 Metrologi dan Instrumentasi",
+        "prodi": "D3 Metrologi dan Instrumensasi",
         "lulusan": 45,
         "bekerja": 15,
         "belumMemungkinkan": 1,
@@ -753,7 +758,7 @@ export const TRACER_YEARLY_DATA = {
       },
       {
         "no": 7,
-        "prodi": "D3 Metrologi dan Instrumentasi",
+        "prodi": "D3 Metrologi dan Instrumensasi",
         "lulusan": 38,
         "bekerja": 10,
         "belumMemungkinkan": 2,
@@ -899,55 +904,55 @@ export const TRACER_YEARLY_DATA = {
   },
   "2025": {
     "tahun": "2025",
-    "label": "Lulusan 2025 (Terbaru)",
-    "totalLulusan": 625,
-    "totalRespons": 620,
-    "responRatePct": "99.2",
+    "label": "Lulusan 2025",
+    "totalLulusan": 634,
+    "totalRespons": 630,
+    "responRatePct": "99.4",
     "summary": {
       "bekerja": {
-        "count": 110,
-        "pctOfResp": "17.7",
-        "pctOfLulusan": "17.6"
+        "count": 120,
+        "pctOfResp": "19.0",
+        "pctOfLulusan": "18.9"
       },
       "belumMemungkinkan": {
-        "count": 32,
-        "pctOfResp": "5.2",
-        "pctOfLulusan": "5.1"
+        "count": 31,
+        "pctOfResp": "4.9",
+        "pctOfLulusan": "4.9"
       },
       "wiraswasta": {
         "count": 35,
         "pctOfResp": "5.6",
-        "pctOfLulusan": "5.6"
+        "pctOfLulusan": "5.5"
       },
       "melanjutkanPendidikan": {
-        "count": 34,
-        "pctOfResp": "5.5",
-        "pctOfLulusan": "5.4"
+        "count": 44,
+        "pctOfResp": "7.0",
+        "pctOfLulusan": "6.9"
       },
       "mencariKerja": {
-        "count": 409,
-        "pctOfResp": "66.0",
-        "pctOfLulusan": "65.4"
+        "count": 400,
+        "pctOfResp": "63.5",
+        "pctOfLulusan": "63.1"
       }
     },
     "triwulanTotals": {
-      "TW I": 501,
-      "TW II": 31,
-      "TW III": 88,
-      "TW IV": 0
+      "TW I": 477,
+      "TW II": 28,
+      "TW III": 100,
+      "TW IV": 25
     },
     "prodiStats": [
       {
         "no": 1,
         "prodi": "D3 Akuntansi",
-        "lulusan": 58,
+        "lulusan": 59,
         "bekerja": 9,
         "belumMemungkinkan": 4,
         "wiraswasta": 1,
         "melanjutkanPendidikan": 6,
         "mencariKerja": 38,
         "totalRespons": 58,
-        "responRatePct": "100.0",
+        "responRatePct": "98.3",
         "triwulan": {
           "TW I": 56,
           "TW II": 2,
@@ -958,73 +963,73 @@ export const TRACER_YEARLY_DATA = {
       {
         "no": 2,
         "prodi": "D3 Kesekretariatan",
-        "lulusan": 55,
+        "lulusan": 56,
         "bekerja": 5,
         "belumMemungkinkan": 1,
         "wiraswasta": 3,
         "melanjutkanPendidikan": 1,
-        "mencariKerja": 44,
-        "totalRespons": 54,
-        "responRatePct": "98.2",
+        "mencariKerja": 46,
+        "totalRespons": 56,
+        "responRatePct": "100.0",
         "triwulan": {
           "TW I": 51,
           "TW II": 3,
           "TW III": 0,
-          "TW IV": 0
+          "TW IV": 2
         }
       },
       {
         "no": 3,
         "prodi": "D3 Keuangan",
-        "lulusan": 58,
-        "bekerja": 11,
-        "belumMemungkinkan": 2,
+        "lulusan": 60,
+        "bekerja": 15,
+        "belumMemungkinkan": 1,
         "wiraswasta": 22,
-        "melanjutkanPendidikan": 1,
-        "mencariKerja": 24,
-        "totalRespons": 60,
-        "responRatePct": "103.4",
+        "melanjutkanPendidikan": 4,
+        "mencariKerja": 19,
+        "totalRespons": 61,
+        "responRatePct": "101.7",
         "triwulan": {
-          "TW I": 53,
+          "TW I": 45,
           "TW II": 3,
-          "TW III": 4,
-          "TW IV": 0
+          "TW III": 10,
+          "TW IV": 3
         }
       },
       {
         "no": 4,
-        "prodi": "D3 Analisis Farmasi & Makanan",
+        "prodi": "D3 Analis Farmasi dan Makanan",
         "lulusan": 16,
         "bekerja": 1,
         "belumMemungkinkan": 1,
         "wiraswasta": 0,
-        "melanjutkanPendidikan": 5,
-        "mencariKerja": 6,
-        "totalRespons": 13,
-        "responRatePct": "81.3",
+        "melanjutkanPendidikan": 8,
+        "mencariKerja": 5,
+        "totalRespons": 15,
+        "responRatePct": "93.8",
         "triwulan": {
-          "TW I": 12,
+          "TW I": 8,
           "TW II": 0,
           "TW III": 1,
-          "TW IV": 0
+          "TW IV": 6
         }
       },
       {
         "no": 5,
-        "prodi": "D3 Adm Perpajakan",
-        "lulusan": 69,
+        "prodi": "D3 Perpajakan",
+        "lulusan": 71,
         "bekerja": 13,
         "belumMemungkinkan": 2,
         "wiraswasta": 0,
         "melanjutkanPendidikan": 3,
-        "mencariKerja": 50,
-        "totalRespons": 68,
+        "mencariKerja": 52,
+        "totalRespons": 70,
         "responRatePct": "98.6",
         "triwulan": {
-          "TW I": 55,
-          "TW II": 8,
+          "TW I": 54,
+          "TW II": 7,
           "TW III": 5,
-          "TW IV": 0
+          "TW IV": 4
         }
       },
       {
@@ -1066,72 +1071,72 @@ export const TRACER_YEARLY_DATA = {
       {
         "no": 8,
         "prodi": "D3 Perpustakaan",
-        "lulusan": 28,
+        "lulusan": 29,
         "bekerja": 6,
         "belumMemungkinkan": 1,
         "wiraswasta": 0,
         "melanjutkanPendidikan": 2,
         "mencariKerja": 20,
         "totalRespons": 29,
-        "responRatePct": "103.6",
+        "responRatePct": "100.0",
         "triwulan": {
           "TW I": 22,
-          "TW II": 2,
-          "TW III": 5,
-          "TW IV": 0
+          "TW II": 1,
+          "TW III": 4,
+          "TW IV": 2
         }
       },
       {
         "no": 9,
         "prodi": "D3 Perjalanan Wisata",
-        "lulusan": 65,
+        "lulusan": 67,
         "bekerja": 17,
         "belumMemungkinkan": 2,
         "wiraswasta": 2,
         "melanjutkanPendidikan": 0,
-        "mencariKerja": 44,
-        "totalRespons": 65,
+        "mencariKerja": 46,
+        "totalRespons": 67,
         "responRatePct": "100.0",
         "triwulan": {
-          "TW I": 56,
-          "TW II": 5,
-          "TW III": 4,
-          "TW IV": 0
+          "TW I": 55,
+          "TW II": 4,
+          "TW III": 6,
+          "TW IV": 2
         }
       },
       {
         "no": 10,
         "prodi": "D3 Kimia",
         "lulusan": 44,
-        "bekerja": 2,
+        "bekerja": 5,
         "belumMemungkinkan": 0,
         "wiraswasta": 0,
-        "melanjutkanPendidikan": 1,
-        "mencariKerja": 41,
+        "melanjutkanPendidikan": 2,
+        "mencariKerja": 37,
         "totalRespons": 44,
         "responRatePct": "100.0",
         "triwulan": {
-          "TW I": 43,
+          "TW I": 38,
           "TW II": 1,
           "TW III": 0,
-          "TW IV": 0
+          "TW IV": 5
         }
       },
       {
         "no": 11,
         "prodi": "D3 Fisika",
         "lulusan": 23,
-        "bekerja": 8,
+        "bekerja": 9,
         "belumMemungkinkan": 0,
         "wiraswasta": 0,
         "melanjutkanPendidikan": 1,
-        "mencariKerja": 13,
+        "mencariKerja": 12,
         "totalRespons": 22,
         "responRatePct": "95.7",
         "triwulan": {
-          "TW I": 13,
+          "TW I": 12,
           "TW II": 0,
-          "TW III": 9,
+          "TW III": 10,
           "TW IV": 0
         }
       },
@@ -1139,17 +1144,17 @@ export const TRACER_YEARLY_DATA = {
         "no": 12,
         "prodi": "D3 Teknik Informatika",
         "lulusan": 48,
-        "bekerja": 2,
+        "bekerja": 3,
         "belumMemungkinkan": 6,
         "wiraswasta": 1,
         "melanjutkanPendidikan": 5,
-        "mencariKerja": 34,
+        "mencariKerja": 33,
         "totalRespons": 48,
         "responRatePct": "100.0",
         "triwulan": {
-          "TW I": 41,
+          "TW I": 40,
           "TW II": 1,
-          "TW III": 6,
+          "TW III": 7,
           "TW IV": 0
         }
       },
@@ -1157,18 +1162,18 @@ export const TRACER_YEARLY_DATA = {
         "no": 13,
         "prodi": "D3 Metrologi dan Instrumentasi",
         "lulusan": 56,
-        "bekerja": 16,
+        "bekerja": 17,
         "belumMemungkinkan": 0,
         "wiraswasta": 4,
-        "melanjutkanPendidikan": 4,
-        "mencariKerja": 32,
+        "melanjutkanPendidikan": 6,
+        "mencariKerja": 29,
         "totalRespons": 56,
         "responRatePct": "100.0",
         "triwulan": {
-          "TW I": 27,
+          "TW I": 24,
           "TW II": 2,
-          "TW III": 27,
-          "TW IV": 0
+          "TW III": 29,
+          "TW IV": 1
         }
       },
       {
@@ -1178,14 +1183,14 @@ export const TRACER_YEARLY_DATA = {
         "bekerja": 11,
         "belumMemungkinkan": 7,
         "wiraswasta": 2,
-        "melanjutkanPendidikan": 3,
+        "melanjutkanPendidikan": 4,
         "mencariKerja": 22,
-        "totalRespons": 45,
-        "responRatePct": "97.8",
+        "totalRespons": 46,
+        "responRatePct": "100.0",
         "triwulan": {
           "TW I": 29,
           "TW II": 1,
-          "TW III": 15,
+          "TW III": 16,
           "TW IV": 0
         }
       }
@@ -1199,51 +1204,51 @@ export const TRACER_PRODI_STATS_2025 = TRACER_YEARLY_DATA['2025'].prodiStats;
 // Rekapitulasi perbandingan tahunan (Multi-Year Trend)
 export const TRACER_MULTI_YEAR_TREND = [
   {
-    tahun: "2022",
-    lulusan: TRACER_YEARLY_DATA['2022'].totalLulusan,
-    responden: TRACER_YEARLY_DATA['2022'].totalRespons,
-    responRate: TRACER_YEARLY_DATA['2022'].responRatePct,
-    bekerja: TRACER_YEARLY_DATA['2022'].summary.bekerja.count,
-    bekerjaPct: TRACER_YEARLY_DATA['2022'].summary.bekerja.pctOfResp,
-    wiraswasta: TRACER_YEARLY_DATA['2022'].summary.wiraswasta.count,
-    lanjutStudi: TRACER_YEARLY_DATA['2022'].summary.melanjutkanPendidikan.count,
-    belumMemungkinkan: TRACER_YEARLY_DATA['2022'].summary.belumMemungkinkan.count,
-    mencariKerja: TRACER_YEARLY_DATA['2022'].summary.mencariKerja.count,
+    "tahun": "2022",
+    "lulusan": 958,
+    "responden": 793,
+    "responRate": "82.8",
+    "bekerja": 172,
+    "bekerjaPct": "21.7",
+    "wiraswasta": 49,
+    "lanjutStudi": 13,
+    "belumMemungkinkan": 35,
+    "mencariKerja": 524
   },
   {
-    tahun: "2023",
-    lulusan: TRACER_YEARLY_DATA['2023'].totalLulusan,
-    responden: TRACER_YEARLY_DATA['2023'].totalRespons,
-    responRate: TRACER_YEARLY_DATA['2023'].responRatePct,
-    bekerja: TRACER_YEARLY_DATA['2023'].summary.bekerja.count,
-    bekerjaPct: TRACER_YEARLY_DATA['2023'].summary.bekerja.pctOfResp,
-    wiraswasta: TRACER_YEARLY_DATA['2023'].summary.wiraswasta.count,
-    lanjutStudi: TRACER_YEARLY_DATA['2023'].summary.melanjutkanPendidikan.count,
-    belumMemungkinkan: TRACER_YEARLY_DATA['2023'].summary.belumMemungkinkan.count,
-    mencariKerja: TRACER_YEARLY_DATA['2023'].summary.mencariKerja.count,
+    "tahun": "2023",
+    "lulusan": 959,
+    "responden": 589,
+    "responRate": "61.4",
+    "bekerja": 139,
+    "bekerjaPct": "23.6",
+    "wiraswasta": 71,
+    "lanjutStudi": 26,
+    "belumMemungkinkan": 24,
+    "mencariKerja": 329
   },
   {
-    tahun: "2024",
-    lulusan: TRACER_YEARLY_DATA['2024'].totalLulusan,
-    responden: TRACER_YEARLY_DATA['2024'].totalRespons,
-    responRate: TRACER_YEARLY_DATA['2024'].responRatePct,
-    bekerja: TRACER_YEARLY_DATA['2024'].summary.bekerja.count,
-    bekerjaPct: TRACER_YEARLY_DATA['2024'].summary.bekerja.pctOfResp,
-    wiraswasta: TRACER_YEARLY_DATA['2024'].summary.wiraswasta.count,
-    lanjutStudi: TRACER_YEARLY_DATA['2024'].summary.melanjutkanPendidikan.count,
-    belumMemungkinkan: TRACER_YEARLY_DATA['2024'].summary.belumMemungkinkan.count,
-    mencariKerja: TRACER_YEARLY_DATA['2024'].summary.mencariKerja.count,
+    "tahun": "2024",
+    "lulusan": 703,
+    "responden": 645,
+    "responRate": "91.7",
+    "bekerja": 118,
+    "bekerjaPct": "18.3",
+    "wiraswasta": 25,
+    "lanjutStudi": 57,
+    "belumMemungkinkan": 26,
+    "mencariKerja": 419
   },
   {
-    tahun: "2025",
-    lulusan: TRACER_YEARLY_DATA['2025'].totalLulusan,
-    responden: TRACER_YEARLY_DATA['2025'].totalRespons,
-    responRate: TRACER_YEARLY_DATA['2025'].responRatePct,
-    bekerja: TRACER_YEARLY_DATA['2025'].summary.bekerja.count,
-    bekerjaPct: TRACER_YEARLY_DATA['2025'].summary.bekerja.pctOfResp,
-    wiraswasta: TRACER_YEARLY_DATA['2025'].summary.wiraswasta.count,
-    lanjutStudi: TRACER_YEARLY_DATA['2025'].summary.melanjutkanPendidikan.count,
-    belumMemungkinkan: TRACER_YEARLY_DATA['2025'].summary.belumMemungkinkan.count,
-    mencariKerja: TRACER_YEARLY_DATA['2025'].summary.mencariKerja.count,
-  },
+    "tahun": "2025",
+    "lulusan": 634,
+    "responden": 630,
+    "responRate": "99.4",
+    "bekerja": 120,
+    "bekerjaPct": "19.0",
+    "wiraswasta": 35,
+    "lanjutStudi": 44,
+    "belumMemungkinkan": 31,
+    "mencariKerja": 400
+  }
 ];

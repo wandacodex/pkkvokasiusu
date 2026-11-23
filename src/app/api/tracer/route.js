@@ -23,12 +23,28 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   try {
+    const session = await getServerSession(authOptions);
     const list = await ensureTracerData();
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('q')?.toLowerCase();
     const statusKerja = searchParams.get('status');
-    const prodi = searchParams.get('prodi');
+    let prodi = searchParams.get('prodi');
     const tahun = searchParams.get('tahun');
+
+    // Data-Level Access Control (DLAC) untuk Pegawai
+    if (session?.user?.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (prodi && prodi !== 'Semua' && prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda hanya berwenang mengakses data Program Studi "${pegawaiProdi}".`,
+          },
+          { status: 403 }
+        );
+      }
+      prodi = pegawaiProdi;
+    }
 
     let result = [...list];
 
@@ -52,13 +68,13 @@ export async function GET(request) {
       );
     }
 
-    // Tracer Stats Calculation
-    const totalMahasiswa = list.length;
-    const countBekerja = list.filter(t => t.statusPekerjaan === 'Bekerja' || t.statusPekerjaan === 'Bekerja Penuh Waktu' || t.statusPekerjaan === 'Bekerja Paruh Waktu').length;
-    const countBelumMemungkinkanBekerja = list.filter(t => t.statusPekerjaan === 'Belum Memungkinkan Bekerja').length;
-    const countWiraswasta = list.filter(t => t.statusPekerjaan === 'Wiraswasta').length;
-    const countMelanjutkanPendidikan = list.filter(t => t.statusPekerjaan === 'Melanjutkan Pendidikan').length;
-    const countMencariKerja = list.filter(t => t.statusPekerjaan === 'Tidak Kerja Tetapi Sedang Mencari Pekerjaan' || t.statusPekerjaan === 'Mencari Kerja').length;
+    // Tracer Stats Calculation based on filtered results
+    const totalMahasiswa = result.length;
+    const countBekerja = result.filter(t => t.statusPekerjaan === 'Bekerja' || t.statusPekerjaan === 'Bekerja Penuh Waktu' || t.statusPekerjaan === 'Bekerja Paruh Waktu').length;
+    const countBelumMemungkinkanBekerja = result.filter(t => t.statusPekerjaan === 'Belum Memungkinkan Bekerja').length;
+    const countWiraswasta = result.filter(t => t.statusPekerjaan === 'Wiraswasta').length;
+    const countMelanjutkanPendidikan = result.filter(t => t.statusPekerjaan === 'Melanjutkan Pendidikan').length;
+    const countMencariKerja = result.filter(t => t.statusPekerjaan === 'Tidak Kerja Tetapi Sedang Mencari Pekerjaan' || t.statusPekerjaan === 'Mencari Kerja').length;
 
     const percentBekerja = totalMahasiswa ? Number(((countBekerja / totalMahasiswa) * 100).toFixed(1)) : 0;
     const percentBelumMemungkinkanBekerja = totalMahasiswa ? Number(((countBelumMemungkinkanBekerja / totalMahasiswa) * 100).toFixed(1)) : 0;
@@ -80,22 +96,21 @@ export async function GET(request) {
       percentMencariKerja
     };
 
-    const session = await getServerSession(authOptions);
-
     const activeProdiStats = (tahun && TRACER_YEARLY_DATA[tahun]?.prodiStats)
       ? TRACER_YEARLY_DATA[tahun].prodiStats
       : (TRACER_PRODI_STATS || []);
 
     return NextResponse.json({
       success: true,
-      data: session ? result : [], // Data individual responden bersifat privat (hanya dapat diakses admin terverifikasi)
+      data: session ? result : [], // Data individual responden bersifat privat (hanya dapat diakses staf & admin terverifikasi)
       total: result.length,
       analytics: analyticsData,
       stats: analyticsData,
       prodiStats: activeProdiStats,
       yearlyData: TRACER_YEARLY_DATA,
       multiYearTrend: TRACER_MULTI_YEAR_TREND,
-      sourceInfo: TRACER_DATA_SOURCE_INFO
+      sourceInfo: TRACER_DATA_SOURCE_INFO,
+      prodiAccess: session?.user?.role === 'PEGAWAI' ? session.user.prodi : null,
     });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -105,17 +120,53 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login sebagai admin.' }, { status: 401 });
+    if (!session || !session.user) {
+      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login terlebih dahulu.' }, { status: 401 });
+    }
+
+    if (session.user.role === 'MAHASISWA') {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak. Mahasiswa tidak dapat menambahkan data administrasi internal.' },
+        { status: 403 }
+      );
     }
 
     const body = await request.json();
+
+    // Data-Level Access Control untuk Pegawai
+    if (session.user.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (body.prodi && body.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda hanya berwenang menambahkan data untuk Program Studi "${pegawaiProdi}".`,
+          },
+          { status: 403 }
+        );
+      }
+      body.prodi = pegawaiProdi;
+    }
 
     // Support bulk insertion for Excel import
     const items = Array.isArray(body) ? body : body.items;
     if (Array.isArray(items)) {
       if (items.length > 1000) {
         return NextResponse.json({ success: false, error: 'Jumlah data impor melebihi batas maksimal (1.000 baris per unggahan)' }, { status: 400 });
+      }
+
+      if (session.user.role === 'PEGAWAI') {
+        const pegawaiProdi = session.user.prodi;
+        const invalidProdiItem = items.find(it => it.prodi && it.prodi !== pegawaiProdi);
+        if (invalidProdiItem) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `Akses ditolak (Data-Level Access Control). Berkas impor memuat data dari Program Studi lain (${invalidProdiItem.prodi}). Anda hanya berwenang untuk "${pegawaiProdi}".`,
+            },
+            { status: 403 }
+          );
+        }
       }
 
       const validItems = items
@@ -125,7 +176,7 @@ export async function POST(request) {
           nim: String(item.nim).trim().slice(0, 30),
           namaAlumni: String(item.namaAlumni).trim().slice(0, 150),
           tahunLulus: Number(item.tahunLulus) || new Date().getFullYear(),
-          prodi: String(item.prodi || 'D3 Manajemen Informatika').slice(0, 100),
+          prodi: session.user.role === 'PEGAWAI' ? session.user.prodi : String(item.prodi || 'D3 Teknik Informatika').slice(0, 100),
           statusPekerjaan: String(item.statusPekerjaan || 'Bekerja').slice(0, 50),
           namaInstansi: String(item.namaInstansi || '-').slice(0, 150),
           posisiJabatan: String(item.posisiJabatan || '-').slice(0, 100),
@@ -163,7 +214,7 @@ export async function POST(request) {
       nim: String(body.nim).trim().slice(0, 30),
       namaAlumni: String(body.namaAlumni).trim().slice(0, 150),
       tahunLulus: Number(body.tahunLulus),
-      prodi: String(body.prodi || 'D3 Manajemen Informatika').slice(0, 100),
+      prodi: session.user.role === 'PEGAWAI' ? session.user.prodi : String(body.prodi || 'D3 Teknik Informatika').slice(0, 100),
       statusPekerjaan: String(body.statusPekerjaan || 'Bekerja').slice(0, 50),
       namaInstansi: String(body.namaInstansi || '-').slice(0, 150),
       posisiJabatan: String(body.posisiJabatan || '-').slice(0, 100),
@@ -188,8 +239,15 @@ export async function POST(request) {
 export async function PUT(request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login sebagai admin.' }, { status: 401 });
+    if (!session || !session.user) {
+      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login terlebih dahulu.' }, { status: 401 });
+    }
+
+    if (session.user.role === 'MAHASISWA') {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak. Mahasiswa tidak dapat mengubah data administrasi internal.' },
+        { status: 403 }
+      );
     }
 
     const body = await request.json();
@@ -197,12 +255,42 @@ export async function PUT(request) {
       return NextResponse.json({ success: false, error: 'ID Tracer diperlukan' }, { status: 400 });
     }
 
+    const list = await ensureTracerData();
+    const existing = list.find(item => String(item.id) === String(body.id));
+    if (!existing) {
+      return NextResponse.json({ success: false, error: 'Data tracer study tidak ditemukan.' }, { status: 404 });
+    }
+
+    if (session.user.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (existing.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda tidak berwenang mengedit data dari Program Studi "${existing.prodi}".`,
+          },
+          { status: 403 }
+        );
+      }
+      if (body.prodi && body.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak. Anda tidak diperbolehkan memindahkan data ke Program Studi lain (${body.prodi}).`,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     // Whitelist field yang diizinkan untuk diubah
     const allowedUpdates = {};
     if (body.nim !== undefined) allowedUpdates.nim = String(body.nim).trim().slice(0, 30);
     if (body.namaAlumni !== undefined) allowedUpdates.namaAlumni = String(body.namaAlumni).trim().slice(0, 150);
     if (body.tahunLulus !== undefined) allowedUpdates.tahunLulus = Number(body.tahunLulus) || new Date().getFullYear();
-    if (body.prodi !== undefined) allowedUpdates.prodi = String(body.prodi).slice(0, 100);
+    if (body.prodi !== undefined) {
+      allowedUpdates.prodi = session.user.role === 'PEGAWAI' ? session.user.prodi : String(body.prodi).slice(0, 100);
+    }
     if (body.statusPekerjaan !== undefined) allowedUpdates.statusPekerjaan = String(body.statusPekerjaan).slice(0, 50);
     if (body.namaInstansi !== undefined) allowedUpdates.namaInstansi = String(body.namaInstansi).slice(0, 150);
     if (body.posisiJabatan !== undefined) allowedUpdates.posisiJabatan = String(body.posisiJabatan).slice(0, 100);
@@ -225,14 +313,40 @@ export async function PUT(request) {
 export async function DELETE(request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login sebagai admin.' }, { status: 401 });
+    if (!session || !session.user) {
+      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login terlebih dahulu.' }, { status: 401 });
+    }
+
+    if (session.user.role === 'MAHASISWA') {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak. Mahasiswa tidak dapat menghapus data administrasi internal.' },
+        { status: 403 }
+      );
     }
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (!id) {
       return NextResponse.json({ success: false, error: 'Parameter ID diperlukan' }, { status: 400 });
+    }
+
+    const list = await ensureTracerData();
+    const existing = list.find(item => String(item.id) === String(id));
+    if (!existing) {
+      return NextResponse.json({ success: false, error: 'Data tracer study tidak ditemukan.' }, { status: 404 });
+    }
+
+    if (session.user.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (existing.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda tidak berwenang menghapus data Program Studi "${existing.prodi}".`,
+          },
+          { status: 403 }
+        );
+      }
     }
 
     await deleteItem(KEYS.TRACER, id);

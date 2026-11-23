@@ -1205,5 +1205,528 @@ a {
   html { scroll-behavior: auto; }
 }
 
+/* ==========================================================================
+   UKM VOKASI & DITMAWA USU STYLES
+   ========================================================================== */
+.ukm-page-container {
+  background-color: #f8fafc;
+  min-height: 100vh;
+  padding-bottom: 5rem;
+}
+
+/* Hero Section */
+.ukm-hero-banner {
+  position: relative;
+  padding: 3.5rem 1rem 4.5rem;
+  background-color: #005028;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.ukm-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('https://konten.usu.ac.id/storage/satker/849/statis/sarjana.webp');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.16;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+}
+
+.ukm-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0, 80, 40, 0.95) 0%, rgba(0, 105, 55, 0.92) 50%, rgba(3, 50, 25, 0.98) 100%);
+  pointer-events: none;
+}
+
+.ukm-hero-content {
+  position: relative;
+  z-index: 10;
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.ukm-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 1.25rem;
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.ukm-breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.ukm-breadcrumb a:hover {
+  color: #ffffff;
+}
+
+.ukm-breadcrumb-separator {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.ukm-breadcrumb-active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ukm-hero-title {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 0.85rem;
+  color: #ffffff;
+}
+
+.ukm-hero-subtitle {
+  font-size: clamp(0.95rem, 1.8vw, 1.125rem);
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 0;
+}
+
+/* Showcase Grid */
+.ukm-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-top: -2.5rem;
+  position: relative;
+  z-index: 20;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 1rem;
+}
+
+@media (max-width: 900px) {
+  .ukm-showcase-grid {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: -1.75rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .ukm-showcase-grid {
+    grid-template-columns: 1fr;
+    margin-top: -1.5rem;
+  }
+}
+
+.ukm-showcase-card {
+  border-radius: 14px;
+  overflow: hidden;
+  height: 200px;
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.ukm-showcase-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Directory Section */
+.ukm-directory-section {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 3rem 1rem 2rem;
+}
+
+.ukm-directory-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.ukm-directory-heading {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  color: #006937;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-align: center;
+}
+
+.ukm-directory-subheading {
+  font-size: 0.95rem;
+  color: var(--usu-text-secondary);
+  margin: 0.5rem 0 0;
+  text-align: center;
+}
+
+/* Toolbar (Exact Ditmawa Screenshot Style) */
+.ukm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.ukm-search-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 260px;
+  max-width: 440px;
+}
+
+.ukm-search-input {
+  width: 100%;
+  padding: 0.7rem 2.25rem 0.7rem 2.6rem;
+  font-size: 0.875rem;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  outline: none;
+  background-color: #ffffff;
+  color: #1e293b;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ukm-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.ukm-search-input:focus {
+  border-color: #006937;
+  box-shadow: 0 0 0 3px rgba(0, 105, 55, 0.1);
+}
+
+.ukm-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.ukm-search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.ukm-view-toggle {
+  display: inline-flex;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.ukm-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.825rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: transparent;
+  color: #64748b;
+}
+
+.ukm-view-btn.is-active {
+  background-color: #ffffff;
+  color: #006937;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Category Filter Pills */
+.ukm-filter-pills {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.ukm-filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.ukm-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.825rem;
+  font-weight: 700;
+  border: 1.5px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.ukm-pill-btn:hover {
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+
+.ukm-pill-btn.is-active {
+  border-color: #006937;
+  background-color: #006937;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 105, 55, 0.2);
+}
+
+.ukm-pill-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.ukm-pill-btn.is-active .ukm-pill-badge {
+  background-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+/* UKM Cards (Exact Ditmawa Screenshot Style) */
+.ukm-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 992px) {
+  .ukm-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .ukm-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+.ukm-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  text-decoration: none;
+  color: inherit;
+  min-height: 110px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ukm-card:hover {
+  transform: translateY(-3px);
+  border-color: #006937;
+  box-shadow: 0 10px 24px rgba(0, 105, 55, 0.08);
+}
+
+.ukm-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #edf2f7;
+  line-height: 1.35;
+  transition: color 0.15s ease;
+}
+
+.ukm-card:hover .ukm-card__title {
+  color: #006937;
+}
+
+.ukm-card__category {
+  align-self: flex-start;
+  margin-top: 0.85rem;
+  margin-bottom: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #006937;
+  background-color: #e8f5e9;
+  padding: 0.28rem 0.65rem;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+  display: inline-block;
+}
+
+/* UKM Table View (Ditmawa Clean Style) */
+.ukm-table-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.ukm-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ukm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.ukm-table thead th {
+  background-color: #f8fafc;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1.5px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.ukm-table tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+}
+
+.ukm-table tbody tr:hover {
+  background-color: rgba(0, 105, 55, 0.03);
+}
+
+.ukm-table tbody td {
+  padding: 0.95rem 1.15rem;
+  vertical-align: middle;
+}
+
+.ukm-table-name {
+  font-weight: 700;
+  color: #1e293b;
+  text-decoration: none;
+  font-size: 0.925rem;
+  display: block;
+}
+
+.ukm-table-name:hover {
+  color: var(--usu-brand);
+}
+
+.ukm-table-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 0.75rem;
+  background-color: rgba(0, 105, 55, 0.08);
+  color: var(--usu-brand);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.ukm-table-btn:hover {
+  background-color: var(--usu-brand);
+  color: #ffffff;
+}
+
+/* UKM Detail Layout (USU Official Double-Container) */
+.ukm-detail-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: flex-start;
+  max-width: 80rem;
+  margin: -2rem auto 0;
+  padding: 0 1rem;
+  position: relative;
+  z-index: 20;
+}
+
+@media (max-width: 900px) {
+  .ukm-detail-layout {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-top: -1.25rem;
+  }
+}
+
+.ukm-detail-sidebar {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  position: sticky;
+  top: 90px;
+}
+
+@media (max-width: 900px) {
+  .ukm-detail-sidebar {
+    position: sticky;
+    top: 70px;
+    z-index: 30;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+}
+
+.ukm-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.ukm-section-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1.75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+@media (max-width: 600px) {
+  .ukm-section-card {
+    padding: 1.25rem 1rem;
+  }
+}
+
+
 
 

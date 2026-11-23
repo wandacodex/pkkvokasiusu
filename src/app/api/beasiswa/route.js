@@ -17,12 +17,28 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   try {
+    const session = await getServerSession(authOptions);
     const list = await ensureBeasiswaData();
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('q')?.toLowerCase();
     const jenis = searchParams.get('jenis');
-    const prodi = searchParams.get('prodi');
+    let prodi = searchParams.get('prodi');
     const tahun = searchParams.get('tahun');
+
+    // Data-Level Access Control (DLAC) untuk PEGAWAI
+    if (session?.user?.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (prodi && prodi !== 'Semua' && prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda hanya berwenang mengakses data Program Studi "${pegawaiProdi}".`,
+          },
+          { status: 403 }
+        );
+      }
+      prodi = pegawaiProdi;
+    }
 
     let result = [...list];
 
@@ -33,7 +49,7 @@ export async function GET(request) {
       result = result.filter(item => item.prodi === prodi);
     }
     if (tahun && tahun !== 'Semua') {
-      result = result.filter(item => item.periodeTahun === tahun);
+      result = result.filter(item => String(item.periodeTahun) === String(tahun));
     }
 
     if (search) {
@@ -45,18 +61,24 @@ export async function GET(request) {
       );
     }
 
-    // Calculate summary statistics
-    const totalMahasiswa = result.length;
-    const beasiswaTypes = Array.from(new Set(list.map(i => i.jenisBeasiswa).filter(Boolean)));
+    // Statistik Beasiswa Dinamis & Konsisten (Dihitung dari `result` yang difilter)
+    const totalCatatan = result.length;
+    // Deduplikasi: Hitung mahasiswa unik berdasarkan NIM agar tidak ganda
+    const totalMahasiswaUnik = new Set(result.map(i => i.nim).filter(Boolean)).size;
+    const beasiswaTypes = Array.from(new Set(result.map(i => i.jenisBeasiswa).filter(Boolean)));
+    const prodiCount = Array.from(new Set(result.map(i => i.prodi).filter(Boolean))).length;
 
     return NextResponse.json({
       success: true,
       data: result,
-      total: totalMahasiswa,
+      total: totalCatatan,
       summary: {
-        totalMahasiswa,
+        totalMahasiswa: totalCatatan,
+        totalMahasiswaUnik,
         beasiswaTypes,
-      }
+        prodiCount,
+      },
+      prodiAccess: session?.user?.role === 'PEGAWAI' ? session.user.prodi : null,
     });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -66,11 +88,33 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login sebagai admin.' }, { status: 401 });
+    if (!session || !session.user) {
+      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login terlebih dahulu.' }, { status: 401 });
+    }
+
+    if (session.user.role === 'MAHASISWA') {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak. Mahasiswa tidak dapat menambahkan atau mengubah data administrasi internal.' },
+        { status: 403 }
+      );
     }
 
     const body = await request.json();
+
+    // Data-Level Access Control untuk Pegawai
+    if (session.user.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (body.prodi && body.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda hanya berwenang menambahkan data untuk Program Studi "${pegawaiProdi}".`,
+          },
+          { status: 403 }
+        );
+      }
+      body.prodi = pegawaiProdi;
+    }
 
     // Support bulk insertion for Excel import
     const items = Array.isArray(body) ? body : body.items;
@@ -79,13 +123,30 @@ export async function POST(request) {
         return NextResponse.json({ success: false, error: 'Jumlah data impor melebihi batas maksimal (1.000 baris per unggahan)' }, { status: 400 });
       }
 
+      if (session.user.role === 'PEGAWAI') {
+        const pegawaiProdi = session.user.prodi;
+        const invalidProdiItem = items.find(it => it.prodi && it.prodi !== pegawaiProdi);
+        if (invalidProdiItem) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `Akses ditolak (Data-Level Access Control). Berkas impor memuat data dari Program Studi lain (${invalidProdiItem.prodi}). Anda hanya berwenang untuk "${pegawaiProdi}".`,
+            },
+            { status: 403 }
+          );
+        }
+      }
+
       const validItems = items
         .filter(item => item.namaMahasiswa && item.nim && item.jenisBeasiswa)
         .map(item => ({
+          id: `BEA-${Date.now()}-${Math.random().toString(36).substr(2, 8)}`,
           nim: String(item.nim).trim().slice(0, 30),
           namaMahasiswa: String(item.namaMahasiswa).trim().slice(0, 150),
-          prodi: String(item.prodi || 'D3 Teknik Informatika').slice(0, 100),
+          prodi: session.user.role === 'PEGAWAI' ? session.user.prodi : String(item.prodi || 'D3 Teknik Informatika').slice(0, 100),
           jenisBeasiswa: String(item.jenisBeasiswa || 'Beasiswa KIP Kuliah').slice(0, 150),
+          periodeTahun: String(item.periodeTahun || item.tahun || new Date().getFullYear()),
+          ipk: item.ipk ? String(item.ipk).slice(0, 10) : null,
         }));
 
       if (validItems.length === 0) {
@@ -111,8 +172,10 @@ export async function POST(request) {
       id: `BEA-${Date.now()}`,
       nim: String(body.nim).trim().slice(0, 30),
       namaMahasiswa: String(body.namaMahasiswa).trim().slice(0, 150),
-      prodi: String(body.prodi || 'D3 Teknik Informatika').slice(0, 100),
+      prodi: session.user.role === 'PEGAWAI' ? session.user.prodi : String(body.prodi || 'D3 Teknik Informatika').slice(0, 100),
       jenisBeasiswa: String(body.jenisBeasiswa).slice(0, 150),
+      periodeTahun: String(body.periodeTahun || body.tahun || new Date().getFullYear()),
+      ipk: body.ipk ? String(body.ipk).slice(0, 10) : null,
     };
 
     const saved = await addItem(KEYS.BEASISWA, newItem);
@@ -126,8 +189,15 @@ export async function POST(request) {
 export async function PUT(request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login sebagai admin.' }, { status: 401 });
+    if (!session || !session.user) {
+      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login terlebih dahulu.' }, { status: 401 });
+    }
+
+    if (session.user.role === 'MAHASISWA') {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak. Mahasiswa tidak dapat mengubah data administrasi internal.' },
+        { status: 403 }
+      );
     }
 
     const body = await request.json();
@@ -135,12 +205,44 @@ export async function PUT(request) {
       return NextResponse.json({ success: false, error: 'ID Beasiswa diperlukan' }, { status: 400 });
     }
 
+    const list = await ensureBeasiswaData();
+    const existing = list.find(item => String(item.id) === String(body.id));
+    if (!existing) {
+      return NextResponse.json({ success: false, error: 'Data beasiswa tidak ditemukan.' }, { status: 404 });
+    }
+
+    if (session.user.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (existing.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda tidak berwenang mengedit data dari Program Studi "${existing.prodi}".`,
+          },
+          { status: 403 }
+        );
+      }
+      if (body.prodi && body.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak. Anda tidak diperbolehkan memindahkan data ke Program Studi lain (${body.prodi}).`,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     // Whitelist field yang diizinkan untuk diubah
     const allowedUpdates = {};
     if (body.nim !== undefined) allowedUpdates.nim = String(body.nim).trim().slice(0, 30);
     if (body.namaMahasiswa !== undefined) allowedUpdates.namaMahasiswa = String(body.namaMahasiswa).trim().slice(0, 150);
-    if (body.prodi !== undefined) allowedUpdates.prodi = String(body.prodi).slice(0, 100);
+    if (body.prodi !== undefined) {
+      allowedUpdates.prodi = session.user.role === 'PEGAWAI' ? session.user.prodi : String(body.prodi).slice(0, 100);
+    }
     if (body.jenisBeasiswa !== undefined) allowedUpdates.jenisBeasiswa = String(body.jenisBeasiswa).slice(0, 150);
+    if (body.periodeTahun !== undefined) allowedUpdates.periodeTahun = String(body.periodeTahun).slice(0, 10);
+    if (body.ipk !== undefined) allowedUpdates.ipk = body.ipk ? String(body.ipk).slice(0, 10) : null;
 
     const updated = await updateItem(KEYS.BEASISWA, body.id, allowedUpdates);
     return NextResponse.json({ success: true, data: updated, message: 'Data beasiswa berhasil diperbarui' });
@@ -153,14 +255,40 @@ export async function PUT(request) {
 export async function DELETE(request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login sebagai admin.' }, { status: 401 });
+    if (!session || !session.user) {
+      return NextResponse.json({ success: false, error: 'Akses ditolak. Silakan login terlebih dahulu.' }, { status: 401 });
+    }
+
+    if (session.user.role === 'MAHASISWA') {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak. Mahasiswa tidak dapat menghapus data administrasi internal.' },
+        { status: 403 }
+      );
     }
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (!id) {
       return NextResponse.json({ success: false, error: 'Parameter ID diperlukan' }, { status: 400 });
+    }
+
+    const list = await ensureBeasiswaData();
+    const existing = list.find(item => String(item.id) === String(id));
+    if (!existing) {
+      return NextResponse.json({ success: false, error: 'Data beasiswa tidak ditemukan.' }, { status: 404 });
+    }
+
+    if (session.user.role === 'PEGAWAI') {
+      const pegawaiProdi = session.user.prodi;
+      if (existing.prodi !== pegawaiProdi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Akses ditolak (Data-Level Access Control). Anda tidak berwenang menghapus data Program Studi "${existing.prodi}".`,
+          },
+          { status: 403 }
+        );
+      }
     }
 
     await deleteItem(KEYS.BEASISWA, id);

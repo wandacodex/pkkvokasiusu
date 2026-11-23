@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Save, Check } from 'lucide-react';
+import { X, Save, Check, Lock, Building2, User, Calendar, Award } from 'lucide-react';
 import { PRODI_LIST } from '@/src/lib/mockData';
+import { KEGIATAN_CATEGORIES, OFFICIAL_SOURCES } from '@/src/lib/kegiatanData';
 
 export default function ModalForm({
   isOpen,
-  type = 'beasiswa', // 'surat' | 'beasiswa' | 'prestasi' | 'tracer'
+  type = 'beasiswa', // 'beasiswa' | 'prestasi' | 'tracer' | 'surat' | 'kegiatan' | 'user'
   initialData = null,
+  lockedProdi = null,
   onClose,
   onSubmit,
   isLoading = false,
@@ -16,37 +18,43 @@ export default function ModalForm({
 
   useEffect(() => {
     if (initialData) {
-      setFormData(initialData);
+      setFormData({
+        ...initialData,
+        prodi: lockedProdi || initialData.prodi || PRODI_LIST[0],
+      });
     } else {
-      // Default empty templates
+      const defaultProdi = lockedProdi || PRODI_LIST[0];
+
       if (type === 'beasiswa') {
         setFormData({
           namaMahasiswa: '',
           nim: '',
-          prodi: PRODI_LIST[0],
+          prodi: defaultProdi,
           jenisBeasiswa: 'Beasiswa Bank Indonesia',
+          periodeTahun: new Date().getFullYear(),
+          ipk: '3.75',
         });
       } else if (type === 'prestasi') {
         setFormData({
           nama: '',
           nim: '',
-          prodi: PRODI_LIST[0],
+          prodi: defaultProdi,
           namaKompetisi: '',
           capaian: 'Juara 1 (Gold Medal)',
           tingkat: 'Nasional',
           kategori: 'Sains & Teknologi Terapan',
           tahun: new Date().getFullYear(),
-          penyelenggara: '',
+          penyelenggara: 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi',
           dosenPembimbing: '',
           fotoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80',
-          deskripsi: ''
+          deskripsi: '',
         });
       } else if (type === 'tracer') {
         setFormData({
           namaAlumni: '',
           nim: '',
           tahunLulus: new Date().getFullYear() - 1,
-          prodi: PRODI_LIST[0],
+          prodi: defaultProdi,
           statusPekerjaan: 'Bekerja',
           namaInstansi: '',
           posisiJabatan: '',
@@ -56,13 +64,13 @@ export default function ModalForm({
           keselarasanBidang: 'Sangat Selaras',
           tingkatGaji: 'Rp 5.000.000 - Rp 8.000.000',
           email: '',
-          noHp: ''
+          noHp: '',
         });
       } else if (type === 'surat') {
         setFormData({
           nama: '',
           nim: '',
-          prodi: PRODI_LIST[0],
+          prodi: defaultProdi,
           semester: 4,
           email: '',
           noHp: '',
@@ -70,22 +78,84 @@ export default function ModalForm({
           keperluan: '',
           status: 'Diajukan',
           catatanAdmin: '',
-          nomorSuratResmi: '-'
+          nomorSuratResmi: '-',
+        });
+      } else if (type === 'kegiatan') {
+        setFormData({
+          judul: '',
+          deskripsi: '',
+          kategori: KEGIATAN_CATEGORIES[0],
+          tahun: new Date().getFullYear(),
+          tanggalPelaksanaan: '2026-04-15',
+          batasPendaftaran: '2026-04-01',
+          penyelenggara: 'Direktorat Kemahasiswaan dan Alumni (DITMAWALUMNI USU)',
+          sumberId: 'DITMAWALUMNI',
+          sumberNama: 'DITMAWALUMNI USU',
+          sumberUrl: 'https://ditmawalumni.usu.ac.id/id',
+          lokasi: 'Auditorium USU / Daring',
+          status: 'Aktif',
+        });
+      } else if (type === 'user') {
+        setFormData({
+          name: '',
+          nim: '',
+          username: '',
+          email: '',
+          tanggalLahir: '2004-01-01',
+          password: '2004-01-01',
+          category: 'pegawai',
+          role: 'PEGAWAI',
+          prodi: defaultProdi,
+          nip: '',
+          status: 'AKTIF',
         });
       }
     }
-  }, [isOpen, initialData, type]);
+  }, [isOpen, initialData, type, lockedProdi]);
 
   if (!isOpen) return null;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (name === 'category') {
+      const newRole = value === 'admin' ? 'ADMIN' : value === 'pegawai' ? 'PEGAWAI' : 'MAHASISWA';
+      setFormData((prev) => ({
+        ...prev,
+        category: value,
+        role: newRole,
+        prodi: value === 'admin' ? null : (prev.prodi || PRODI_LIST[0]),
+      }));
+    } else if (name === 'sumberId') {
+      let sUrl = 'https://dirpp.usu.ac.id/id';
+      let sName = 'DIRPP USU';
+      if (value === 'DITMAWALUMNI') {
+        sUrl = 'https://ditmawalumni.usu.ac.id/id';
+        sName = 'DITMAWALUMNI USU';
+      } else if (value === 'DITPLM') {
+        sUrl = 'https://ditplm.usu.ac.id/id';
+        sName = 'DITPLM USU';
+      } else if (value === 'INTERNAL') {
+        sUrl = 'https://vokasi.usu.ac.id/id';
+        sName = 'Fakultas Vokasi USU';
+      }
+      setFormData((prev) => ({
+        ...prev,
+        sumberId: value,
+        sumberNama: sName,
+        sumberUrl: sUrl,
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    if (lockedProdi && type !== 'kegiatan' && type !== 'user') {
+      onSubmit({ ...formData, prodi: lockedProdi });
+    } else {
+      onSubmit(formData);
+    }
   };
 
   const isEditing = Boolean(initialData?.id);
@@ -96,35 +166,43 @@ export default function ModalForm({
     if (type === 'prestasi') return `${action} Data Mahasiswa Berprestasi`;
     if (type === 'tracer') return `${action} Data Tracer Study Alumni`;
     if (type === 'surat') return `${action} Pengajuan Permohonan Surat`;
+    if (type === 'kegiatan') return `${action} Informasi Kegiatan & Agenda Kemahasiswaan`;
+    if (type === 'user') return `${action} Pengguna & Penugasan Hak Akses`;
     return `${action} Data`;
   };
 
   return (
-    <div className="modal-backdrop">
-      <div className="modal-content">
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-container" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
         <div className="modal-header">
-          <div>
-            <h3 style={{ fontSize: '1.25rem', color: 'var(--usu-green-dark)' }}>{getTitle()}</h3>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginTop: '2px' }}>
-              Isi formulir dengan data yang valid untuk disimpan ke database Upstash Redis.
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <h3 className="modal-title">{getTitle()}</h3>
+            {lockedProdi && type !== 'kegiatan' && type !== 'user' && (
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  backgroundColor: '#dbeafe',
+                  color: '#1e40af',
+                  padding: '0.2rem 0.5rem',
+                  borderRadius: '6px',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '3px',
+                }}
+              >
+                <Lock size={11} />
+                <span>{lockedProdi}</span>
+              </span>
+            )}
           </div>
-          <button
-            onClick={onClose}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              color: 'var(--text-light)',
-              padding: '4px',
-            }}
-          >
+          <button className="modal-close-btn" onClick={onClose} aria-label="Tutup Modal">
             <X size={20} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="modal-body">
+          <div className="modal-body" style={{ maxHeight: '72vh', overflowY: 'auto' }}>
             {/* === FORM BEASISWA === */}
             {type === 'beasiswa' && (
               <>
@@ -136,45 +214,77 @@ export default function ModalForm({
                       name="nim"
                       value={formData.nim || ''}
                       onChange={handleChange}
+                      placeholder="Contoh: 230501001"
                       required
-                      placeholder="Contoh: 220501012"
                       className="input-text"
                     />
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Nama Lengkap <span className="required">*</span></label>
+                    <label className="input-label">Nama Mahasiswa <span className="required">*</span></label>
                     <input
                       type="text"
                       name="namaMahasiswa"
                       value={formData.namaMahasiswa || ''}
                       onChange={handleChange}
+                      placeholder="Nama Lengkap Mahasiswa"
                       required
-                      placeholder="Nama lengkap mahasiswa"
                       className="input-text"
                     />
                   </div>
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">Program Studi</label>
-                  <select name="prodi" value={formData.prodi || ''} onChange={handleChange} className="select-input">
-                    {PRODI_LIST.map((prodi) => (
-                      <option key={prodi} value={prodi}>{prodi}</option>
+                  <label className="input-label">Program Studi <span className="required">*</span></label>
+                  <select
+                    name="prodi"
+                    value={lockedProdi || formData.prodi || PRODI_LIST[0]}
+                    onChange={handleChange}
+                    className="select-input"
+                    disabled={Boolean(lockedProdi)}
+                  >
+                    {PRODI_LIST.map((p) => (
+                      <option key={p} value={p}>{p}</option>
                     ))}
                   </select>
+                  {lockedProdi && (
+                    <small style={{ color: '#0284c7', fontSize: '0.75rem', marginTop: '3px', display: 'block' }}>
+                      * Terkunci otomatis sesuai kewenangan Program Studi akun pegawai Anda.
+                    </small>
+                  )}
                 </div>
 
-                <div className="input-group">
-                  <label className="input-label">Jenis Beasiswa <span className="required">*</span></label>
-                  <input
-                    type="text"
-                    name="jenisBeasiswa"
-                    value={formData.jenisBeasiswa || ''}
-                    onChange={handleChange}
-                    required
-                    placeholder="Contoh: Beasiswa Bank Indonesia"
-                    className="input-text"
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem' }}>
+                  <div className="input-group">
+                    <label className="input-label">Jenis Skema Beasiswa <span className="required">*</span></label>
+                    <select
+                      name="jenisBeasiswa"
+                      value={formData.jenisBeasiswa || 'Beasiswa Bank Indonesia'}
+                      onChange={handleChange}
+                      className="select-input"
+                    >
+                      <option value="Beasiswa Bank Indonesia">Beasiswa Bank Indonesia</option>
+                      <option value="Beasiswa KIP Kuliah">Beasiswa KIP Kuliah</option>
+                      <option value="Beasiswa Bakti BCA">Beasiswa Bakti BCA</option>
+                      <option value="Beasiswa Prestasi USU">Beasiswa Prestasi USU</option>
+                      <option value="Beasiswa Bantuan Belajar Mahasiswa (BBM)">Beasiswa Bantuan Belajar Mahasiswa (BBM)</option>
+                      <option value="Beasiswa ADik Afirmasi">Beasiswa ADik Afirmasi</option>
+                      <option value="Beasiswa Yayasan Wook">Beasiswa Yayasan Wook</option>
+                      <option value="Beasiswa BAZNAS">Beasiswa BAZNAS</option>
+                      <option value="Beasiswa ParagonCorp">Beasiswa ParagonCorp</option>
+                      <option value="Djarum Beasiswa Plus">Djarum Beasiswa Plus</option>
+                    </select>
+                  </div>
+
+                  <div className="input-group">
+                    <label className="input-label">Periode Tahun</label>
+                    <input
+                      type="number"
+                      name="periodeTahun"
+                      value={formData.periodeTahun || new Date().getFullYear()}
+                      onChange={handleChange}
+                      className="input-text"
+                    />
+                  </div>
                 </div>
               </>
             )}
@@ -191,7 +301,7 @@ export default function ModalForm({
                       value={formData.nim || ''}
                       onChange={handleChange}
                       required
-                      placeholder="Contoh: 220501008"
+                      placeholder="Contoh: 230501001"
                       className="input-text"
                     />
                   </div>
@@ -203,19 +313,30 @@ export default function ModalForm({
                       value={formData.nama || ''}
                       onChange={handleChange}
                       required
-                      placeholder="Nama lengkap mahasiswa"
+                      placeholder="Nama Mahasiswa Berprestasi"
                       className="input-text"
                     />
                   </div>
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">Program Studi</label>
-                  <select name="prodi" value={formData.prodi || ''} onChange={handleChange} className="select-input">
-                    {PRODI_LIST.map((prodi) => (
-                      <option key={prodi} value={prodi}>{prodi}</option>
+                  <label className="input-label">Program Studi <span className="required">*</span></label>
+                  <select
+                    name="prodi"
+                    value={lockedProdi || formData.prodi || PRODI_LIST[0]}
+                    onChange={handleChange}
+                    className="select-input"
+                    disabled={Boolean(lockedProdi)}
+                  >
+                    {PRODI_LIST.map((p) => (
+                      <option key={p} value={p}>{p}</option>
                     ))}
                   </select>
+                  {lockedProdi && (
+                    <small style={{ color: '#0284c7', fontSize: '0.75rem', marginTop: '3px', display: 'block' }}>
+                      * Terkunci otomatis sesuai kewenangan Program Studi akun pegawai Anda.
+                    </small>
+                  )}
                 </div>
 
                 <div className="input-group">
@@ -226,45 +347,34 @@ export default function ModalForm({
                     value={formData.namaKompetisi || ''}
                     onChange={handleChange}
                     required
-                    placeholder="Contoh: National Vocational Innovation Olympiad 2025"
+                    placeholder="Contoh: National Polytechnic English Olympic (NPEO)"
                     className="input-text"
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
                   <div className="input-group">
-                    <label className="input-label">Capaian / Juara <span className="required">*</span></label>
+                    <label className="input-label">Capaian Juara <span className="required">*</span></label>
                     <input
                       type="text"
                       name="capaian"
                       value={formData.capaian || ''}
                       onChange={handleChange}
                       required
-                      placeholder="Contoh: Juara 1 (Gold Medal)"
+                      placeholder="Contoh: Juara 1"
                       className="input-text"
                     />
                   </div>
+
                   <div className="input-group">
-                    <label className="input-label">Tingkat Kompetisi</label>
+                    <label className="input-label">Tingkat</label>
                     <select name="tingkat" value={formData.tingkat || 'Nasional'} onChange={handleChange} className="select-input">
                       <option value="Internasional">Internasional</option>
                       <option value="Nasional">Nasional</option>
-                      <option value="Wilayah/Provinsi">Wilayah / Provinsi</option>
+                      <option value="Wilayah/Provinsi">Wilayah/Provinsi</option>
                     </select>
                   </div>
-                </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div className="input-group">
-                    <label className="input-label">Kategori</label>
-                    <select name="kategori" value={formData.kategori || 'Sains & Teknologi Terapan'} onChange={handleChange} className="select-input">
-                      <option value="Sains & Teknologi Terapan">Sains & Teknologi Terapan</option>
-                      <option value="Bisnis & Keuangan">Bisnis & Keuangan</option>
-                      <option value="Teknologi Informasi">Teknologi Informasi</option>
-                      <option value="Seni, Budaya & Pariwisata">Seni, Budaya & Pariwisata</option>
-                      <option value="Olahraga">Olahraga</option>
-                    </select>
-                  </div>
                   <div className="input-group">
                     <label className="input-label">Tahun</label>
                     <input
@@ -285,7 +395,7 @@ export default function ModalForm({
                       name="penyelenggara"
                       value={formData.penyelenggara || ''}
                       onChange={handleChange}
-                      placeholder="Instansi / Organisasi penyelenggara"
+                      placeholder="Puspresnas / Kemendikbudristek"
                       className="input-text"
                     />
                   </div>
@@ -301,34 +411,10 @@ export default function ModalForm({
                     />
                   </div>
                 </div>
-
-                <div className="input-group">
-                  <label className="input-label">URL Foto Dokumentasi</label>
-                  <input
-                    type="url"
-                    name="fotoUrl"
-                    value={formData.fotoUrl || ''}
-                    onChange={handleChange}
-                    placeholder="https://images.unsplash.com/..."
-                    className="input-text"
-                  />
-                </div>
-
-                <div className="input-group">
-                  <label className="input-label">Deskripsi Inovasi / Capaian</label>
-                  <textarea
-                    name="deskripsi"
-                    rows={2}
-                    value={formData.deskripsi || ''}
-                    onChange={handleChange}
-                    placeholder="Jelaskan secara singkat inovasi atau karya yang dilombakan"
-                    className="textarea-input"
-                  />
-                </div>
               </>
             )}
 
-            {/* === FORM TRACER === */}
+            {/* === FORM TRACER STUDY === */}
             {type === 'tracer' && (
               <>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -340,7 +426,6 @@ export default function ModalForm({
                       value={formData.nim || ''}
                       onChange={handleChange}
                       required
-                      placeholder="Contoh: 200501018"
                       className="input-text"
                     />
                   </div>
@@ -352,7 +437,6 @@ export default function ModalForm({
                       value={formData.namaAlumni || ''}
                       onChange={handleChange}
                       required
-                      placeholder="Nama lengkap alumni"
                       className="input-text"
                     />
                   </div>
@@ -361,48 +445,39 @@ export default function ModalForm({
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem' }}>
                   <div className="input-group">
                     <label className="input-label">Program Studi</label>
-                    <select name="prodi" value={formData.prodi || ''} onChange={handleChange} className="select-input">
-                      {PRODI_LIST.map((prodi) => (
-                        <option key={prodi} value={prodi}>{prodi}</option>
+                    <select
+                      name="prodi"
+                      value={lockedProdi || formData.prodi || PRODI_LIST[0]}
+                      onChange={handleChange}
+                      className="select-input"
+                      disabled={Boolean(lockedProdi)}
+                    >
+                      {PRODI_LIST.map((p) => (
+                        <option key={p} value={p}>{p}</option>
                       ))}
                     </select>
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Tahun Lulus <span className="required">*</span></label>
+                    <label className="input-label">Tahun Lulus</label>
                     <input
                       type="number"
                       name="tahunLulus"
-                      value={formData.tahunLulus || 2024}
+                      value={formData.tahunLulus || new Date().getFullYear() - 1}
                       onChange={handleChange}
-                      required
                       className="input-text"
                     />
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div className="input-group">
-                    <label className="input-label">Status Pekerjaan / Aktivitas</label>
-                    <select name="statusPekerjaan" value={formData.statusPekerjaan || 'Bekerja'} onChange={handleChange} className="select-input">
-                      <option value="Bekerja">Bekerja</option>
-                      <option value="Belum Memungkinkan Bekerja">Belum Memungkinkan Bekerja</option>
-                      <option value="Wiraswasta">Wiraswasta</option>
-                      <option value="Melanjutkan Pendidikan">Melanjutkan Pendidikan</option>
-                      <option value="Tidak Kerja Tetapi Sedang Mencari Pekerjaan">Tidak Kerja Tetapi Sedang Mencari Pekerjaan</option>
-                    </select>
-                  </div>
-                  <div className="input-group">
-                    <label className="input-label">Waktu Tunggu (Bulan)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="60"
-                      name="waktuTungguBulan"
-                      value={formData.waktuTungguBulan || 2}
-                      onChange={handleChange}
-                      className="input-text"
-                    />
-                  </div>
+                <div className="input-group">
+                  <label className="input-label">Status Pekerjaan</label>
+                  <select name="statusPekerjaan" value={formData.statusPekerjaan || 'Bekerja'} onChange={handleChange} className="select-input">
+                    <option value="Bekerja">Bekerja Penuh Waktu</option>
+                    <option value="Wiraswasta">Wiraswasta</option>
+                    <option value="Melanjutkan Pendidikan">Melanjutkan Pendidikan</option>
+                    <option value="Tidak Kerja Tetapi Sedang Mencari Pekerjaan">Sedang Mencari Kerja</option>
+                    <option value="Belum Memungkinkan Bekerja">Belum Memungkinkan Bekerja</option>
+                  </select>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -413,7 +488,7 @@ export default function ModalForm({
                       name="namaInstansi"
                       value={formData.namaInstansi || ''}
                       onChange={handleChange}
-                      placeholder="Contoh: PT Telkom Indonesia"
+                      placeholder="PT Bank Mandiri / Startup"
                       className="input-text"
                     />
                   </div>
@@ -424,109 +499,241 @@ export default function ModalForm({
                       name="posisiJabatan"
                       value={formData.posisiJabatan || ''}
                       onChange={handleChange}
-                      placeholder="Contoh: Software Developer"
+                      placeholder="Software Developer / Staf Pajak"
                       className="input-text"
                     />
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div className="input-group">
-                    <label className="input-label">Keselarasan Bidang Studi</label>
-                    <select name="keselarasanBidang" value={formData.keselarasanBidang || 'Sangat Selaras'} onChange={handleChange} className="select-input">
-                      <option value="Sangat Selaras">Sangat Selaras</option>
-                      <option value="Selaras">Selaras</option>
-                      <option value="Cukup Selaras">Cukup Selaras</option>
-                      <option value="Kurang Selaras">Kurang Selaras</option>
-                      <option value="Tidak Selaras">Tidak Selaras</option>
-                    </select>
-                  </div>
-                  <div className="input-group">
-                    <label className="input-label">Kisaran Gaji</label>
-                    <select name="tingkatGaji" value={formData.tingkatGaji || 'Rp 5.000.000 - Rp 8.000.000'} onChange={handleChange} className="select-input">
-                      <option value="< Rp 3.000.000">&lt; Rp 3.000.000</option>
-                      <option value="Rp 3.000.000 - Rp 5.000.000">Rp 3.000.000 - Rp 5.000.000</option>
-                      <option value="Rp 5.000.000 - Rp 8.000.000">Rp 5.000.000 - Rp 8.000.000</option>
-                      <option value="Rp 8.000.000 - Rp 12.000.000">Rp 8.000.000 - Rp 12.000.000</option>
-                      <option value="> Rp 12.000.000">&gt; Rp 12.000.000</option>
-                    </select>
                   </div>
                 </div>
               </>
             )}
 
-            {/* === FORM SURAT (ADMIN EDIT / DISPOSISI) === */}
-            {type === 'surat' && (
+            {/* === FORM KEGIATAN KEMAHASISWAAN (DIRPP, DITMAWALUMNI, DITPLM) === */}
+            {type === 'kegiatan' && (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div className="input-group">
-                    <label className="input-label">NIM Mahasiswa <span className="required">*</span></label>
-                    <input
-                      type="text"
-                      name="nim"
-                      value={formData.nim || ''}
-                      onChange={handleChange}
-                      required
-                      className="input-text"
-                    />
-                  </div>
-                  <div className="input-group">
-                    <label className="input-label">Nama Mahasiswa <span className="required">*</span></label>
-                    <input
-                      type="text"
-                      name="nama"
-                      value={formData.nama || ''}
-                      onChange={handleChange}
-                      required
-                      className="input-text"
-                    />
-                  </div>
-                </div>
-
                 <div className="input-group">
-                  <label className="input-label">Jenis Surat</label>
-                  <select name="jenisSurat" value={formData.jenisSurat || ''} onChange={handleChange} className="select-input">
-                    <option value="Surat Rekomendasi Beasiswa">Surat Rekomendasi Beasiswa</option>
-                    <option value="Surat Keterangan Aktif Kuliah (Kemahasiswaan)">Surat Keterangan Aktif Kuliah (Kemahasiswaan)</option>
-                    <option value="Surat Pengantar Magang / PKL / Studi Independen">Surat Pengantar Magang / PKL / Studi Independen</option>
-                    <option value="Surat Dispensasi / Tugas Kompetisi Kemahasiswaan">Surat Dispensasi / Tugas Kompetisi Kemahasiswaan</option>
-                    <option value="Surat Keterangan Berkelakuan Baik & Bebas Sanksi">Surat Keterangan Berkelakuan Baik & Bebas Sanksi</option>
-                  </select>
-                </div>
-
-                <div className="input-group">
-                  <label className="input-label">Status Permohonan</label>
-                  <select name="status" value={formData.status || 'Diajukan'} onChange={handleChange} className="select-input" style={{ fontWeight: 700 }}>
-                    <option value="Diajukan">Diajukan (Baru)</option>
-                    <option value="Diproses">Diproses (Sedang diverifikasi)</option>
-                    <option value="Disetujui">Disetujui (Dokumen siap unduh/ambil)</option>
-                    <option value="Ditolak">Ditolak (Berkas tidak lengkap / tidak memenuhi syarat)</option>
-                  </select>
-                </div>
-
-                <div className="input-group">
-                  <label className="input-label">Nomor Surat Resmi (jika disetujui)</label>
+                  <label className="input-label">Judul Kegiatan / Agenda <span className="required">*</span></label>
                   <input
                     type="text"
-                    name="nomorSuratResmi"
-                    value={formData.nomorSuratResmi || ''}
+                    name="judul"
+                    value={formData.judul || ''}
                     onChange={handleChange}
-                    placeholder="Contoh: 1482/UN5.2.1.10/KM/2026"
+                    required
+                    placeholder="Contoh: Seleksi Proposal PKM 8 Bidang Menuju PIMNAS 39"
                     className="input-text"
                   />
                 </div>
 
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div className="input-group">
+                    <label className="input-label">Kategori Kegiatan <span className="required">*</span></label>
+                    <select name="kategori" value={formData.kategori || KEGIATAN_CATEGORIES[0]} onChange={handleChange} className="select-input">
+                      {KEGIATAN_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="input-group">
+                    <label className="input-label">Sumber Resmi Penyelenggara</label>
+                    <select name="sumberId" value={formData.sumberId || 'DITMAWALUMNI'} onChange={handleChange} className="select-input">
+                      {OFFICIAL_SOURCES.map((src) => (
+                        <option key={src.id} value={src.id}>{src.shortName}</option>
+                      ))}
+                      <option value="INTERNAL">Internal Fakultas Vokasi USU</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+                  <div className="input-group">
+                    <label className="input-label">Tanggal Pelaksanaan</label>
+                    <input
+                      type="text"
+                      name="tanggalPelaksanaan"
+                      value={formData.tanggalPelaksanaan || ''}
+                      onChange={handleChange}
+                      placeholder="2026-05-18 s.d. 2026-05-20"
+                      className="input-text"
+                    />
+                  </div>
+                  <div className="input-group">
+                    <label className="input-label">Batas Pendaftaran</label>
+                    <input
+                      type="text"
+                      name="batasPendaftaran"
+                      value={formData.batasPendaftaran || ''}
+                      onChange={handleChange}
+                      placeholder="2026-04-30"
+                      className="input-text"
+                    />
+                  </div>
+                  <div className="input-group">
+                    <label className="input-label">Status</label>
+                    <select name="status" value={formData.status || 'Aktif'} onChange={handleChange} className="select-input">
+                      <option value="Aktif">Aktif / Dibuka</option>
+                      <option value="Mendatang">Mendatang</option>
+                      <option value="Arsip">Arsip Selesai</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div className="input-group">
+                    <label className="input-label">Penyelenggara Resmi</label>
+                    <input
+                      type="text"
+                      name="penyelenggara"
+                      value={formData.penyelenggara || ''}
+                      onChange={handleChange}
+                      className="input-text"
+                    />
+                  </div>
+                  <div className="input-group">
+                    <label className="input-label">Tautan Sumber Informasi (URL)</label>
+                    <input
+                      type="url"
+                      name="sumberUrl"
+                      value={formData.sumberUrl || ''}
+                      onChange={handleChange}
+                      placeholder="https://ditmawalumni.usu.ac.id/id"
+                      className="input-text"
+                    />
+                  </div>
+                </div>
+
                 <div className="input-group">
-                  <label className="input-label">Catatan Admin / Keterangan untuk Mahasiswa</label>
+                  <label className="input-label">Deskripsi Lengkap Kegiatan</label>
                   <textarea
-                    name="catatanAdmin"
-                    rows={3}
-                    value={formData.catatanAdmin || ''}
+                    name="deskripsi"
+                    rows={4}
+                    value={formData.deskripsi || ''}
                     onChange={handleChange}
-                    placeholder="Berikan instruksi pengambilan atau alasan penolakan jika berkas kurang..."
+                    placeholder="Rincian informasi, syarat, dan benefit kegiatan..."
                     className="textarea-input"
                   />
                 </div>
+              </>
+            )}
+
+            {/* === FORM PENGGUNA & HAK AKSES (ADMIN ONLY) === */}
+            {type === 'user' && (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div className="input-group">
+                    <label className="input-label">Kategori Pengguna <span className="required">*</span></label>
+                    <select name="category" value={formData.category || 'pegawai'} onChange={handleChange} className="select-input">
+                      <option value="pegawai">Pegawai / Staf Program Studi</option>
+                      <option value="admin">Administrator Sistem</option>
+                      <option value="mahasiswa">Mahasiswa Aktif</option>
+                    </select>
+                  </div>
+                  <div className="input-group">
+                    <label className="input-label">Status Akun</label>
+                    <select name="status" value={formData.status || 'AKTIF'} onChange={handleChange} className="select-input">
+                      <option value="AKTIF">AKTIF</option>
+                      <option value="NONAKTIF">NONAKTIF</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div className="input-group">
+                    <label className="input-label">Nomor Induk Mahasiswa (NIM) <span className="required">*</span></label>
+                    <input
+                      type="text"
+                      name="nim"
+                      value={formData.nim || formData.username || ''}
+                      onChange={(e) => {
+                        handleChange(e);
+                        setFormData(prev => ({ ...prev, nim: e.target.value, username: e.target.value }));
+                      }}
+                      required
+                      placeholder="Contoh: 241751076"
+                      className="input-text"
+                      disabled={isEditing}
+                    />
+                    <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+                      NIM digunakan sebagai kredensial masuk utama.
+                    </small>
+                  </div>
+
+                  <div className="input-group">
+                    <label className="input-label">Tanggal Lahir (Kata Sandi) <span className="required">*</span></label>
+                    <input
+                      type="date"
+                      name="tanggalLahir"
+                      value={formData.tanggalLahir || formData.password || ''}
+                      onChange={(e) => {
+                        handleChange(e);
+                        setFormData(prev => ({ ...prev, tanggalLahir: e.target.value, password: e.target.value }));
+                      }}
+                      required={!isEditing}
+                      className="input-text"
+                    />
+                    <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+                      Format: YYYY-MM-DD (Kredensial keamanan login).
+                    </small>
+                  </div>
+                </div>
+
+                <div className="input-group">
+                  <label className="input-label">Nama Lengkap & Gelar <span className="required">*</span></label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name || ''}
+                    onChange={handleChange}
+                    required
+                    placeholder="Contoh: Budi Santoso, S.Kom., M.Kom."
+                    className="input-text"
+                  />
+                </div>
+
+                {formData.category === 'pegawai' && (
+                  <div className="input-group" style={{ backgroundColor: '#eff6ff', padding: '1rem', borderRadius: '10px', border: '1px solid #bfdbfe' }}>
+                    <label className="input-label" style={{ color: '#1e40af', fontWeight: 700 }}>
+                      Program Studi Penugasan (Data-Level Access Control) <span className="required">*</span>
+                    </label>
+                    <select
+                      name="prodi"
+                      value={formData.prodi || PRODI_LIST[0]}
+                      onChange={handleChange}
+                      className="select-input"
+                      required
+                    >
+                      {PRODI_LIST.map((p) => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                    <small style={{ color: '#1e40af', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
+                      * Pegawai ini hanya akan dapat mengakses data yang berasal dari Program Studi yang dipilih di atas.
+                    </small>
+                  </div>
+                )}
+
+                {formData.category === 'mahasiswa' && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div className="input-group">
+                      <label className="input-label">NIM</label>
+                      <input
+                        type="text"
+                        name="nim"
+                        value={formData.nim || formData.username || ''}
+                        onChange={handleChange}
+                        placeholder="Contoh: 230501001"
+                        className="input-text"
+                      />
+                    </div>
+                    <div className="input-group">
+                      <label className="input-label">Program Studi</label>
+                      <select name="prodi" value={formData.prodi || PRODI_LIST[0]} onChange={handleChange} className="select-input">
+                        {PRODI_LIST.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </div>

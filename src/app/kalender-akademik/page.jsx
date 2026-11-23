@@ -22,7 +22,9 @@ import {
   ShieldCheck,
   AlertCircle,
   CalendarDays,
-  Sparkles
+  Sparkles,
+  RefreshCw,
+  Globe
 } from 'lucide-react';
 import {
   ACADEMIC_CALENDARS,
@@ -30,7 +32,9 @@ import {
   CATEGORY_NAMES_MAP,
   MONTH_NAMES_INDO,
   formatIndoDate,
-  formatIndoDateRange
+  formatIndoDateRange,
+  OFFICIAL_USU_KALENDER_API,
+  OFFICIAL_USU_KALENDER_PAGE
 } from '@/src/lib/kalenderData';
 
 const DAYS_OF_WEEK = [
@@ -52,6 +56,7 @@ const CATEGORY_OPTIONS = [
   { value: 'dies-wisuda', label: 'Dies Natalis dan Wisuda' },
   { value: 'semester-antara', label: 'Semester Antara' },
   { value: 'libur', label: 'Hari Libur Nasional & Cuti Bersama' },
+  { value: 'laporan-pangkalan-data', label: 'Laporan Pangkalan Data (PDDikti / PINDAI)' }
 ];
 
 export default function KalenderAkademikPage() {
@@ -62,6 +67,8 @@ export default function KalenderAkademikPage() {
   const [calendars, setCalendars] = useState(ACADEMIC_CALENDARS);
   const [loading, setLoading] = useState(true);
   const [selectedYearKey, setSelectedYearKey] = useState('2026/2027');
+  const [metadata, setMetadata] = useState(null);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // Toast feedback
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
@@ -82,10 +89,42 @@ export default function KalenderAkademikPage() {
       if (json.success && Array.isArray(json.data) && json.data.length > 0) {
         setCalendars(json.data);
       }
+      if (json.metadata) {
+        setMetadata(json.metadata);
+      }
     } catch (err) {
       console.error('Failed to load live calendar data:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSyncFromOfficialUsuApi = async () => {
+    try {
+      setIsSyncing(true);
+      const res = await fetch('/api/kalender?sync=true', { method: 'POST' });
+      const json = await res.json();
+      if (json.success) {
+        if (Array.isArray(json.data) && json.data.length > 0) {
+          setCalendars(json.data);
+        }
+        if (json.metadata) {
+          setMetadata(json.metadata);
+        }
+        showToast(
+          json.source === 'api_usu'
+            ? 'Berhasil disinkronkan langsung dari API Resmi USU (konten.usu.ac.id)!'
+            : 'Data kalender aktif dimutakhirkan dari data terverifikasi USU.',
+          'success'
+        );
+      } else {
+        showToast(json.error || 'Gagal menyinkronkan data API.', 'error');
+      }
+    } catch (err) {
+      console.error('Sync failed:', err);
+      showToast('Gagal menghubungi server untuk sinkronisasi.', 'error');
+    } finally {
+      setIsSyncing(false);
     }
   };
 
@@ -97,9 +136,10 @@ export default function KalenderAkademikPage() {
     return calendars.find(c => c.year === selectedYearKey) || calendars[0] || ACADEMIC_CALENDARS[0];
   }, [calendars, selectedYearKey]);
 
-  // 2. Monthly Calendar state: start with September 2026 for 2026/2027, or September 2025 for 2025/2026
+  // 2. Monthly Calendar state: start with September of the selected academic year
   const [viewDate, setViewDate] = useState(() => {
-    return selectedYearKey === '2026/2027' ? new Date(2026, 8, 1) : new Date(2025, 8, 1);
+    const startYr = parseInt(selectedYearKey.split('/')[0], 10) || 2026;
+    return new Date(startYr, 8, 1);
   });
 
   // 3. Detailed Schedule Filters
@@ -130,11 +170,8 @@ export default function KalenderAkademikPage() {
   const handleYearChange = (e) => {
     const newYear = e.target.value;
     setSelectedYearKey(newYear);
-    if (newYear === '2026/2027') {
-      setViewDate(new Date(2026, 8, 1));
-    } else {
-      setViewDate(new Date(2025, 8, 1));
-    }
+    const startYr = parseInt(newYear.split('/')[0], 10) || 2026;
+    setViewDate(new Date(startYr, 8, 1));
   };
 
   // Month navigation
@@ -329,6 +366,26 @@ export default function KalenderAkademikPage() {
           ...e,
           date: e.dateFormatted
         }))
+      },
+      {
+        id: 'libur-ganjil',
+        category: 'Libur (Hari Libur Nasional & Cuti Bersama)',
+        categoryKey: 'libur',
+        rows: list.filter(e => e.category === 'libur').map((e, idx) => ({
+          no: idx + 1,
+          ...e,
+          date: e.dateFormatted
+        }))
+      },
+      {
+        id: 'laporan-pangkalan-data-ganjil',
+        category: 'Laporan Pangkalan Data Perguruan Tinggi (PDDikti / PINDAI)',
+        categoryKey: 'laporan-pangkalan-data',
+        rows: list.filter(e => e.category === 'laporan-pangkalan-data').map((e, idx) => ({
+          no: idx + 1,
+          ...e,
+          date: e.dateFormatted
+        }))
       }
     ];
 
@@ -427,6 +484,16 @@ export default function KalenderAkademikPage() {
         category: 'Libur (Hari Libur Nasional & Cuti Bersama)',
         categoryKey: 'libur',
         rows: list.filter(e => e.category === 'libur').map((e, idx) => ({
+          no: idx + 1,
+          ...e,
+          date: e.dateFormatted
+        }))
+      },
+      {
+        id: 'laporan-pangkalan-data-genap',
+        category: 'Laporan Pangkalan Data Perguruan Tinggi (PDDikti / PINDAI)',
+        categoryKey: 'laporan-pangkalan-data',
+        rows: list.filter(e => e.category === 'laporan-pangkalan-data').map((e, idx) => ({
           no: idx + 1,
           ...e,
           date: e.dateFormatted
@@ -825,6 +892,97 @@ export default function KalenderAkademikPage() {
             </div>
           )}
 
+          {/* Official USU API Institutional Sync Banner */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              backgroundColor: '#f8fafc',
+              border: '1.5px solid #e2e8f0',
+              borderRadius: '12px',
+              padding: '0.9rem 1.25rem',
+              marginBottom: '1.5rem',
+              boxSizing: 'border-box',
+              width: '100%',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  backgroundColor: '#e6f4ea',
+                  color: '#006535',
+                  padding: '0.25rem 0.65rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  border: '1px solid #b7e1cd',
+                }}
+              >
+                <Globe size={14} />
+                <span>Terhubung API Resmi USU</span>
+              </div>
+              <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                Sumber data:{' '}
+                <a
+                  href={OFFICIAL_USU_KALENDER_PAGE}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  style={{
+                    color: '#006535',
+                    fontWeight: 700,
+                    textDecoration: 'underline',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '2px',
+                  }}
+                  className="hover:text-[#005028]"
+                >
+                  <span>konten.usu.ac.id</span>
+                  <ExternalLink size={12} />
+                </a>
+                {metadata?.terakhirDisinkronkan && (
+                  <span style={{ marginLeft: '0.5rem', color: '#64748b', fontSize: '0.76rem' }}>
+                    (Sinkron: {new Date(metadata.terakhirDisinkronkan).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} WIB)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <button
+                type="button"
+                onClick={handleSyncFromOfficialUsuApi}
+                disabled={isSyncing}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  padding: '0.45rem 0.85rem',
+                  borderRadius: '8px',
+                  backgroundColor: isSyncing ? '#e2e8f0' : '#ffffff',
+                  color: isSyncing ? '#94a3b8' : '#006535',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  border: '1.5px solid #006535',
+                  cursor: isSyncing ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.2s',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                }}
+                className="hover:bg-[#f0fdf4]"
+                title="Sinkronkan data langsung dari endpoint konten.usu.ac.id"
+              >
+                <RefreshCw size={14} className={isSyncing ? 'animate-spin' : ''} />
+                <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkronkan API Resmi'}</span>
+              </button>
+            </div>
+          </div>
+
           {/* Top Control Bar: Academic Year Selector + Download PDF Button */}
           <div
             style={{
@@ -864,8 +1022,11 @@ export default function KalenderAkademikPage() {
                   }}
                   className="hover:border-[#006535] focus:border-[#006535]"
                 >
-                  <option value="2026/2027">Tahun Akademik 2026/2027 (Aktif)</option>
-                  <option value="2025/2026">Tahun Akademik 2025/2026</option>
+                  {calendars.map((cal) => (
+                    <option key={cal.year} value={cal.year}>
+                      Tahun Akademik {cal.year} {cal.isActive ? '(Aktif)' : '(Arsip)'}
+                    </option>
+                  ))}
                 </select>
                 <div
                   style={{

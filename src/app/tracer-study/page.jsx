@@ -1984,7 +1984,7 @@ export default function TracerStudyPage() {
 
           <div>
             <Link
-              href="/admin/login"
+              href="/login"
               className="btn btn-outline"
               style={{
                 borderColor: '#2563eb',

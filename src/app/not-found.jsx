@@ -17,7 +17,8 @@ import {
   AlertCircle,
   HelpCircle,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  PlayCircle
 } from 'lucide-react';
 
 export default function NotFound() {
@@ -65,7 +66,7 @@ export default function NotFound() {
     },
     {
       title: 'Mahasiswa Berprestasi',
-      desc: 'Rekapitulasi 227 juara tingkat Internasional, Nasional & Wilayah.',
+      desc: 'Rekapitulasi 107 juara tingkat Internasional, Nasional & Wilayah.',
       href: '/prestasi',
       icon: Award,
       color: '#0284c7',
@@ -78,6 +79,14 @@ export default function NotFound() {
       icon: Briefcase,
       color: '#7c3aed',
       bgColor: '#f5f3ff',
+    },
+    {
+      title: 'Tutorial Layanan PKK',
+      desc: 'Pusat panduan resmi tracer study, eduroam, kelas & karya akhir USU.',
+      href: '/layanan-pkk',
+      icon: PlayCircle,
+      color: '#059669',
+      bgColor: '#ecfdf5',
     },
   ];
 

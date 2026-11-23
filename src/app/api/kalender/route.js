@@ -5,27 +5,46 @@ import { redis, KEYS } from '@/src/lib/redis';
 import {
   ACADEMIC_CALENDARS,
   CATEGORY_NAMES_MAP,
-  formatIndoDateRange
+  formatIndoDateRange,
+  fetchOfficialUsuCalendar,
+  OFFICIAL_USU_KALENDER_API,
+  OFFICIAL_USU_KALENDER_PAGE
 } from '@/src/lib/kalenderData';
 
 export const dynamic = 'force-dynamic';
 
-async function getStoredCalendars() {
+async function getStoredCalendars(forceSync = false) {
   try {
+    if (forceSync) {
+      const apiResult = await fetchOfficialUsuCalendar();
+      if (apiResult.success && Array.isArray(apiResult.data) && apiResult.data.length > 0) {
+        await redis.set(KEYS.KALENDER, JSON.stringify(apiResult.data));
+        return { data: apiResult.data, syncedFromApi: true, lastSyncedAt: apiResult.syncedAt };
+      }
+    }
+
     const raw = await redis.get(KEYS.KALENDER);
     if (!raw) {
+      // Coba fetch pertama kali dari API resmi USU
+      const apiResult = await fetchOfficialUsuCalendar();
+      if (apiResult.success && Array.isArray(apiResult.data) && apiResult.data.length > 0) {
+        await redis.set(KEYS.KALENDER, JSON.stringify(apiResult.data));
+        return { data: apiResult.data, syncedFromApi: true, lastSyncedAt: apiResult.syncedAt };
+      }
+      // Jika API offline, gunakan ACADEMIC_CALENDARS
       await redis.set(KEYS.KALENDER, JSON.stringify(ACADEMIC_CALENDARS));
-      return ACADEMIC_CALENDARS;
+      return { data: ACADEMIC_CALENDARS, syncedFromApi: false, lastSyncedAt: new Date().toISOString() };
     }
+
     const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
     if (!Array.isArray(data) || data.length === 0) {
       await redis.set(KEYS.KALENDER, JSON.stringify(ACADEMIC_CALENDARS));
-      return ACADEMIC_CALENDARS;
+      return { data: ACADEMIC_CALENDARS, syncedFromApi: false, lastSyncedAt: new Date().toISOString() };
     }
-    return data;
+    return { data, syncedFromApi: false, lastSyncedAt: data[0]?.lastSyncedAt || new Date().toISOString() };
   } catch (err) {
-    console.error('Error reading KALENDER from Redis:', err);
-    return ACADEMIC_CALENDARS;
+    console.error('Error reading KALENDER from Redis / API:', err);
+    return { data: ACADEMIC_CALENDARS, syncedFromApi: false, lastSyncedAt: new Date().toISOString() };
   }
 }
 
@@ -33,21 +52,36 @@ async function saveCalendars(calendars) {
   await redis.set(KEYS.KALENDER, JSON.stringify(calendars));
 }
 
-// 1. GET: Ambil seluruh data kalender (atau spesifik tahun tertentu)
+// 1. GET: Ambil seluruh data kalender (atau spesifik tahun tertentu, atau sinkronkan via ?sync=true)
 export async function GET(request) {
   try {
-    const calendars = await getStoredCalendars();
     const { searchParams } = new URL(request.url);
+    const forceSync = searchParams.get('sync') === 'true';
     const year = searchParams.get('year');
+
+    const result = await getStoredCalendars(forceSync);
+    const calendars = result.data;
+
+    const activeCal = calendars.find(c => c.isActive) || calendars[0];
+
+    const metadata = {
+      sumberResmi: OFFICIAL_USU_KALENDER_PAGE,
+      endpointApi: OFFICIAL_USU_KALENDER_API,
+      terakhirDisinkronkan: result.lastSyncedAt,
+      syncedFromApi: result.syncedFromApi,
+      totalTahun: calendars.length,
+      tahunAktif: activeCal?.year || '2026/2027',
+      pdfResmiUrl: activeCal?.pdfUrl || 'https://konten.usu.ac.id/storage/year/2026-08/satker/0/statis/documents/dvCQ5pNd_sk-kalender-akademik-ta-20262027.pdf'
+    };
 
     if (year) {
       const found = calendars.find(c => c.year === year);
       if (found) {
-        return NextResponse.json({ success: true, data: found });
+        return NextResponse.json({ success: true, data: found, metadata });
       }
     }
 
-    return NextResponse.json({ success: true, data: calendars });
+    return NextResponse.json({ success: true, data: calendars, metadata });
   } catch (error) {
     console.error('[API_KALENDER_GET_ERROR]', error);
     return NextResponse.json(
@@ -57,28 +91,63 @@ export async function GET(request) {
   }
 }
 
-// 2. POST: Tambah kegiatan baru ATAU Reset ke data resmi USU (Khusus Admin)
+// 2. POST: Tambah kegiatan baru, Sinkronkan API USU, atau Reset ke data resmi USU
 export async function POST(request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const isSync = searchParams.get('sync') === 'true';
+    const isReset = searchParams.get('reset') === 'true';
+
+    // A. Sinkronisasi langsung dari API resmi USU
+    if (isSync) {
+      const apiResult = await fetchOfficialUsuCalendar();
+      if (apiResult.success && Array.isArray(apiResult.data) && apiResult.data.length > 0) {
+        await saveCalendars(apiResult.data);
+        return NextResponse.json({
+          success: true,
+          data: apiResult.data,
+          message: 'Kalender akademik berhasil disinkronkan langsung dari API resmi USU (konten.usu.ac.id).',
+          syncedAt: apiResult.syncedAt,
+          sumberResmi: OFFICIAL_USU_KALENDER_PAGE
+        });
+      } else {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Gagal menyinkronkan dengan API resmi USU: ${apiResult.error || 'Server tidak merespons'}.`
+          },
+          { status: 502 }
+        );
+      }
+    }
+
+    // B. Reset ke data default resmi USU (Khusus Admin)
+    if (isReset) {
+      const session = await getServerSession(authOptions);
+      if (!session) {
+        return NextResponse.json(
+          { success: false, error: 'Akses ditolak. Sesi administrator diperlukan untuk mereset data.' },
+          { status: 401 }
+        );
+      }
+
+      const apiResult = await fetchOfficialUsuCalendar();
+      const targetData = (apiResult.success && apiResult.data) ? apiResult.data : ACADEMIC_CALENDARS;
+      await saveCalendars(targetData);
+      return NextResponse.json({
+        success: true,
+        data: targetData,
+        message: 'Kalender akademik berhasil direset ke data resmi standar USU.'
+      });
+    }
+
+    // C. Tambah kegiatan baru (Khusus Admin)
     const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json(
         { success: false, error: 'Akses ditolak. Sesi administrator diperlukan.' },
         { status: 401 }
       );
-    }
-
-    const { searchParams } = new URL(request.url);
-    const isReset = searchParams.get('reset') === 'true';
-
-    // Reset ke data default resmi USU
-    if (isReset) {
-      await saveCalendars(ACADEMIC_CALENDARS);
-      return NextResponse.json({
-        success: true,
-        data: ACADEMIC_CALENDARS,
-        message: 'Kalender akademik berhasil direset ke data resmi USU.'
-      });
     }
 
     const body = await request.json();
@@ -91,7 +160,8 @@ export async function POST(request) {
       );
     }
 
-    const calendars = await getStoredCalendars();
+    const stored = await getStoredCalendars();
+    const calendars = stored.data;
     const targetCalendarIndex = calendars.findIndex(c => c.year === year);
     if (targetCalendarIndex === -1) {
       return NextResponse.json(
@@ -112,6 +182,7 @@ export async function POST(request) {
       categoryLabel: CATEGORY_NAMES_MAP[cleanCategory] || cleanCategory,
       startDate: cleanStartDate,
       endDate: cleanEndDate,
+      date: [cleanStartDate, cleanEndDate],
       dateFormatted: formatIndoDateRange(cleanStartDate, cleanEndDate),
       semester: semester === 'genap' ? 'genap' : 'ganjil',
       description: description ? String(description).trim() : '',
@@ -157,7 +228,8 @@ export async function PUT(request) {
       );
     }
 
-    const calendars = await getStoredCalendars();
+    const stored = await getStoredCalendars();
+    const calendars = stored.data;
     const targetCal = calendars.find(c => c.year === year);
     if (!targetCal) {
       return NextResponse.json(
@@ -166,7 +238,7 @@ export async function PUT(request) {
       );
     }
 
-    const eventIndex = targetCal.events.findIndex(e => e.id === id);
+    const eventIndex = targetCal.events.findIndex(e => String(e.id) === String(id));
     if (eventIndex === -1) {
       return NextResponse.json(
         { success: false, error: 'Kegiatan tidak ditemukan.' },
@@ -186,6 +258,7 @@ export async function PUT(request) {
       categoryLabel: CATEGORY_NAMES_MAP[cleanCategory] || cleanCategory,
       startDate: cleanStartDate,
       endDate: cleanEndDate,
+      date: [cleanStartDate, cleanEndDate],
       dateFormatted: formatIndoDateRange(cleanStartDate, cleanEndDate),
       semester: semester === 'genap' ? 'genap' : 'ganjil',
       description: description !== undefined ? String(description).trim() : targetCal.events[eventIndex].description,
@@ -238,7 +311,8 @@ export async function DELETE(request) {
       );
     }
 
-    const calendars = await getStoredCalendars();
+    const stored = await getStoredCalendars();
+    const calendars = stored.data;
     const targetCal = calendars.find(c => c.year === year);
     if (!targetCal) {
       return NextResponse.json(
@@ -248,7 +322,7 @@ export async function DELETE(request) {
     }
 
     const initialLength = targetCal.events.length;
-    targetCal.events = targetCal.events.filter(e => e.id !== id);
+    targetCal.events = targetCal.events.filter(e => String(e.id) !== String(id));
 
     if (targetCal.events.length === initialLength) {
       return NextResponse.json(

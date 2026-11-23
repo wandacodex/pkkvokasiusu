@@ -169,6 +169,13 @@ export default function BeasiswaPage() {
     setToast({ message: `Berhasil mengekspor ${filteredList.length} data beasiswa ke CSV!`, type: 'success' });
   };
 
+  // Jika login sebagai pegawai, kunci filter prodi ke prodinya
+  useEffect(() => {
+    if (session?.user?.role === 'PEGAWAI' && session.user.prodi) {
+      setSelectedProdi(session.user.prodi);
+    }
+  }, [session]);
+
   // Filter List
   const filteredList = beasiswaList.filter((item) => {
     const matchSearch =
@@ -185,10 +192,14 @@ export default function BeasiswaPage() {
     return matchSearch && matchJenis && matchProdi && matchTahun;
   });
 
-  // Dynamic filter options
+  // Dynamic filter options and calculation strictly from filteredList
+  const totalCatatan = filteredList.length;
+  const totalMahasiswaUnik = new Set(filteredList.map((b) => b.nim).filter(Boolean)).size;
+  const totalSkema = new Set(filteredList.map((b) => b.jenisBeasiswa).filter(Boolean)).size;
+  const totalProdi = new Set(filteredList.map((b) => b.prodi).filter(Boolean)).size;
+
   const uniqueJenis = Array.from(new Set(beasiswaList.map((b) => b.jenisBeasiswa))).filter(Boolean);
   const uniqueTahun = Array.from(new Set(beasiswaList.map((b) => b.periodeTahun))).filter(Boolean).sort().reverse();
-  const uniqueProdiCount = Array.from(new Set(beasiswaList.map((b) => b.prodi))).length;
 
   // Pagination calculation
   const totalPages = Math.ceil(filteredList.length / pageSize) || 1;
@@ -263,8 +274,10 @@ export default function BeasiswaPage() {
               <Users size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--usu-green-dark)' }}>{beasiswaList.length} Mahasiswa</div>
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>Total Mahasiswa Penerima Terdata</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--usu-green-dark)' }}>{totalCatatan} Catatan</div>
+              <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>
+                {totalMahasiswaUnik} Mahasiswa Unik (NIM)
+              </div>
             </div>
           </div>
 
@@ -273,8 +286,8 @@ export default function BeasiswaPage() {
               <Building2 size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0369a1' }}>{uniqueJenis.length} Skema</div>
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>Mitra & Program Beasiswa</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0369a1' }}>{totalSkema} Skema</div>
+              <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>Mitra & Program Beasiswa Aktif</div>
             </div>
           </div>
 
@@ -283,8 +296,10 @@ export default function BeasiswaPage() {
               <Calendar size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#b45309' }}>2023 - 2026</div>
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>Rentang Periode Terdata</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#b45309' }}>
+                {selectedTahun === 'Semua' ? '2023 - 2026' : `Tahun ${selectedTahun}`}
+              </div>
+              <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>Rentang Periode Terpilih</div>
             </div>
           </div>
 
@@ -293,7 +308,7 @@ export default function BeasiswaPage() {
               <GraduationCap size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#065f46' }}>{uniqueProdiCount || 14} Program Studi</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#065f46' }}>{totalProdi} Program Studi</div>
               <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>Sebaran Mahasiswa Vokasi</div>
             </div>
           </div>
@@ -302,6 +317,30 @@ export default function BeasiswaPage() {
 
       {/* Filter and Search Bar */}
       <div className="container" style={{ marginTop: '2.5rem' }}>
+        {session?.user?.role === 'PEGAWAI' && (
+          <div
+            style={{
+              padding: '0.65rem 1rem',
+              backgroundColor: '#eff6ff',
+              borderRadius: '10px',
+              border: '1px solid #bfdbfe',
+              color: '#1e40af',
+              fontSize: '0.825rem',
+              marginBottom: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>
+              <strong>Mode Pegawai Program Studi:</strong> Menampilkan data beasiswa khusus untuk <strong>{session.user.prodi}</strong> sesuai hak akses Anda.
+            </span>
+            <span style={{ fontSize: '0.72rem', backgroundColor: '#dbeafe', padding: '0.2rem 0.5rem', borderRadius: '6px', fontWeight: 700 }}>
+              Prodi Terkunci
+            </span>
+          </div>
+        )}
+
         <div className="card" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
@@ -347,6 +386,7 @@ export default function BeasiswaPage() {
                 value={selectedProdi}
                 onChange={(e) => { setSelectedProdi(e.target.value); setCurrentPage(1); }}
                 className="select-input"
+                disabled={session?.user?.role === 'PEGAWAI'}
               >
                 <option value="Semua">Semua Program Studi</option>
                 {PRODI_LIST.map((p) => (
@@ -360,9 +400,10 @@ export default function BeasiswaPage() {
         {/* Status Bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <div>
-            Menemukan <strong>{filteredList.length}</strong> penerima beasiswa
-            {selectedTahun !== 'Semua' && ` pada periode tahun ${selectedTahun}`}
-            {selectedJenis !== 'Semua' && ` skema ${selectedJenis}`}
+            Menampilkan <strong>{totalCatatan}</strong> catatan beasiswa ({totalMahasiswaUnik} mahasiswa unik)
+            {selectedTahun !== 'Semua' && ` • Periode ${selectedTahun}`}
+            {selectedProdi !== 'Semua' && ` • Prodi ${selectedProdi}`}
+            {selectedJenis !== 'Semua' && ` • Skema ${selectedJenis}`}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
             Halaman {currentPage} dari {totalPages}
@@ -393,8 +434,31 @@ export default function BeasiswaPage() {
                 </tr>
               ) : filteredList.length === 0 ? (
                 <tr>
-                  <td colSpan={session ? 8 : 7} style={{ textAlign: 'center', padding: '3rem' }}>
-                    <div style={{ color: 'var(--text-muted)' }}>Tidak ada data beasiswa yang sesuai dengan kriteria pencarian.</div>
+                  <td colSpan={session ? 8 : 7} style={{ textAlign: 'center', padding: '3.5rem 1.5rem' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#f1f5f9', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem' }}>
+                      <GraduationCap size={24} />
+                    </div>
+                    <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--usu-brand-deep)', marginBottom: '0.25rem' }}>
+                      Data Tidak Ditemukan (0 Beasiswa)
+                    </div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1rem' }}>
+                      Tidak ada catatan beasiswa untuk kombinasi filter tahun
+                      {selectedTahun !== 'Semua' ? ` "${selectedTahun}"` : ''} dan program studi
+                      {selectedProdi !== 'Semua' ? ` "${selectedProdi}"` : ''}.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedTahun('Semua');
+                        if (session?.user?.role !== 'PEGAWAI') setSelectedProdi('Semua');
+                        setSelectedJenis('Semua');
+                        setSearchQuery('');
+                      }}
+                      className="btn btn-outline"
+                      style={{ fontSize: '0.8rem', padding: '0.4rem 0.85rem' }}
+                    >
+                      Reset Filter Pencarian
+                    </button>
                   </td>
                 </tr>
               ) : (

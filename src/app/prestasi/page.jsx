@@ -175,6 +175,13 @@ export default function PrestasiPage() {
     setToast({ message: `Data ${filteredList.length} prestasi berhasil diekspor ke CSV!`, type: 'success' });
   };
 
+  // Jika login sebagai pegawai, kunci filter prodi ke prodinya
+  useEffect(() => {
+    if (session?.user?.role === 'PEGAWAI' && session.user.prodi) {
+      setSelectedProdi(session.user.prodi);
+    }
+  }, [session]);
+
   // Filter list
   const filteredList = prestasiList.filter((item) => {
     const matchSearch =
@@ -186,17 +193,23 @@ export default function PrestasiPage() {
       item.penyelenggara?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.prodi?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchTingkat = selectedTingkat === 'Semua' || item.tingkat === selectedTingkat;
+    const matchTingkat = selectedTingkat === 'Semua' 
+      ? true 
+      : (selectedTingkat === 'Wilayah/Provinsi' || selectedTingkat === 'Daerah')
+        ? (item.tingkat === 'Wilayah/Provinsi' || item.tingkat === 'Regional' || item.tingkat === 'Daerah')
+        : item.tingkat === selectedTingkat;
     const matchTahun = selectedTahun === 'Semua' || String(item.tahun) === String(selectedTahun);
     const matchProdi = selectedProdi === 'Semua' || item.prodi === selectedProdi;
 
     return matchSearch && matchTingkat && matchTahun && matchProdi;
   });
 
-  // Calculate stats from actual list
-  const countInternasional = prestasiList.filter(p => p.tingkat === 'Internasional').length;
-  const countNasional = prestasiList.filter(p => p.tingkat === 'Nasional').length;
-  const countWilayah = prestasiList.filter(p => p.tingkat === 'Wilayah/Provinsi' || p.tingkat === 'Regional').length;
+  // Calculate dynamic stats strictly from filteredList
+  const totalPrestasi = filteredList.length;
+  const totalMahasiswaUnik = new Set(filteredList.map(p => p.nim).filter(Boolean)).size;
+  const countInternasional = filteredList.filter(p => p.tingkat === 'Internasional').length;
+  const countNasional = filteredList.filter(p => p.tingkat === 'Nasional').length;
+  const countWilayah = filteredList.filter(p => p.tingkat === 'Wilayah/Provinsi' || p.tingkat === 'Regional' || p.tingkat === 'Daerah').length;
   const uniqueTahun = Array.from(new Set(prestasiList.map(p => p.tahun))).filter(Boolean).sort().reverse();
 
   // Pagination calculation
@@ -243,8 +256,8 @@ export default function PrestasiPage() {
                 Data Mahasiswa Berprestasi Fakultas Vokasi USU
               </h1>
               <p style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.85)', lineHeight: 1.6 }}>
-                Rekam jejak 227+ torehan prestasi autentik mahasiswa Fakultas Vokasi Universitas Sumatera Utara
-                dalam ajang kompetisi kejuaraan Wilayah, Nasional, hingga Internasional (Periode 2023 - 2026).
+                Rekam jejak 107 torehan prestasi autentik mahasiswa Fakultas Vokasi Universitas Sumatera Utara
+                dalam ajang kompetisi kejuaraan Wilayah, Nasional, hingga Internasional (Data Resmi Fakultas Vokasi USU).
               </p>
             </div>
 
@@ -272,8 +285,10 @@ export default function PrestasiPage() {
               <Award size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--usu-green-dark)' }}>{prestasiList.length} Prestasi</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>Total Prestasi Terdata</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--usu-green-dark)' }}>{totalPrestasi} Prestasi</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
+                {totalMahasiswaUnik} Mahasiswa Unik (NIM)
+              </div>
             </div>
           </div>
 
@@ -302,8 +317,10 @@ export default function PrestasiPage() {
               <Calendar size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#92400e' }}>2023 - 2026</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>Arsip 4 Periode Resmi</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#92400e' }}>{countWilayah} Ajang</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
+                Wilayah/Provinsi • {selectedTahun === 'Semua' ? 'Semua Periode' : `Tahun ${selectedTahun}`}
+              </div>
             </div>
           </div>
         </div>
@@ -311,6 +328,30 @@ export default function PrestasiPage() {
 
       {/* Filter and View Toggles */}
       <div className="container" style={{ marginTop: '2.5rem' }}>
+        {session?.user?.role === 'PEGAWAI' && (
+          <div
+            style={{
+              padding: '0.65rem 1rem',
+              backgroundColor: '#eff6ff',
+              borderRadius: '10px',
+              border: '1px solid #bfdbfe',
+              color: '#1e40af',
+              fontSize: '0.825rem',
+              marginBottom: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>
+              <strong>Mode Pegawai Program Studi:</strong> Menampilkan data khusus untuk <strong>{session.user.prodi}</strong> sesuai hak akses Anda.
+            </span>
+            <span style={{ fontSize: '0.72rem', backgroundColor: '#dbeafe', padding: '0.2rem 0.5rem', borderRadius: '6px', fontWeight: 700 }}>
+              Prodi Terkunci
+            </span>
+          </div>
+        )}
+
         <div className="card" style={{ padding: '1.25rem', marginBottom: '1.75rem' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1rem', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
@@ -334,7 +375,7 @@ export default function PrestasiPage() {
                 <option value="Semua">Semua Tingkat Kejuaraan</option>
                 <option value="Internasional">Internasional</option>
                 <option value="Nasional">Nasional</option>
-                <option value="Wilayah/Provinsi">Wilayah / Provinsi</option>
+                <option value="Wilayah/Provinsi">Wilayah / Daerah</option>
               </select>
             </div>
 
@@ -356,6 +397,7 @@ export default function PrestasiPage() {
                 value={selectedProdi}
                 onChange={(e) => { setSelectedProdi(e.target.value); setCurrentPage(1); }}
                 className="select-input"
+                disabled={session?.user?.role === 'PEGAWAI'}
               >
                 <option value="Semua">Semua Program Studi</option>
                 {PRODI_LIST.map((p) => (
@@ -389,9 +431,10 @@ export default function PrestasiPage() {
         {/* Status Bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <div>
-            Menemukan <strong>{filteredList.length}</strong> capaian prestasi mahasiswa
-            {selectedTahun !== 'Semua' && ` pada tahun ${selectedTahun}`}
-            {selectedTingkat !== 'Semua' && ` tingkat ${selectedTingkat}`}
+            Menampilkan <strong>{totalPrestasi}</strong> capaian prestasi mahasiswa ({totalMahasiswaUnik} mahasiswa unik)
+            {selectedTahun !== 'Semua' && ` • Tahun ${selectedTahun}`}
+            {selectedProdi !== 'Semua' && ` • Prodi ${selectedProdi}`}
+            {selectedTingkat !== 'Semua' && ` • ${selectedTingkat}`}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
             Halaman {currentPage} dari {totalPages}
@@ -404,8 +447,30 @@ export default function PrestasiPage() {
             Memuat data mahasiswa berprestasi...
           </div>
         ) : filteredList.length === 0 ? (
-          <div className="card" style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
-            Tidak ada data prestasi yang cocok dengan kriteria pencarian Anda.
+          <div className="card" style={{ textAlign: 'center', padding: '3.5rem 1.5rem', backgroundColor: '#ffffff', borderRadius: '16px' }}>
+            <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#f1f5f9', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+              <Award size={28} />
+            </div>
+            <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--usu-brand-deep)', marginBottom: '0.4rem' }}>
+              Data Tidak Ditemukan (0 Prestasi)
+            </h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-light)', maxWidth: '450px', margin: '0 auto 1.25rem' }}>
+              Tidak ada data capaian prestasi mahasiswa yang sesuai dengan kombinasi filter tahun
+              {selectedTahun !== 'Semua' ? ` "${selectedTahun}"` : ''} dan program studi
+              {selectedProdi !== 'Semua' ? ` "${selectedProdi}"` : ''}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedTahun('Semua');
+                if (session?.user?.role !== 'PEGAWAI') setSelectedProdi('Semua');
+                setSelectedTingkat('Semua');
+                setSearchQuery('');
+              }}
+              className="btn btn-outline"
+            >
+              Reset Filter Pencarian
+            </button>
           </div>
         ) : viewMode === 'grid' ? (
           /* Grid View Cards */
@@ -463,14 +528,24 @@ export default function PrestasiPage() {
                     <span>{item.capaian}</span>
                   </div>
 
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.3rem' }}>
-                    <User size={15} style={{ color: 'var(--usu-green)' }} />
-                    <span>{item.nama}</span>
-                  </div>
-
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <BookOpen size={14} />
-                    <span>{item.prodi}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #f1f5f9' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, backgroundColor: '#f1f5f9', border: '1.5px solid #cbd5e1', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+                      <img
+                        src={item.fotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'}
+                        alt={item.nama}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'; }}
+                      />
+                    </div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: '0.875rem', color: 'var(--text-main)', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {item.nama}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '0.3rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <BookOpen size={12} style={{ flexShrink: 0 }} />
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.prodi}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -534,7 +609,17 @@ export default function PrestasiPage() {
                         </span>
                       </td>
                       <td>
-                        <strong style={{ color: 'var(--text-main)' }}>{item.nama}</strong>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                          <div style={{ width: '32px', height: '32px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, backgroundColor: '#f1f5f9', border: '1.5px solid #cbd5e1' }}>
+                            <img
+                              src={item.fotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'}
+                              alt={item.nama}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'; }}
+                            />
+                          </div>
+                          <strong style={{ color: 'var(--text-main)', fontSize: '0.875rem' }}>{item.nama}</strong>
+                        </div>
                       </td>
                       <td>{item.prodi}</td>
                       <td>
@@ -632,9 +717,22 @@ export default function PrestasiPage() {
         <div className="modal-backdrop" onClick={() => setSelectedDetail(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '600px' }}>
             <div className="modal-header">
-              <div>
-                <h3 style={{ fontSize: '1.25rem', color: 'var(--usu-green-dark)' }}>Detail Mahasiswa Berprestasi</h3>
-                <span style={{ fontSize: '0.775rem', color: 'var(--text-light)' }}>ID: {selectedDetail.id}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                <div style={{ width: '52px', height: '52px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, border: '2px solid var(--usu-green)', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}>
+                  <img
+                    src={selectedDetail.fotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'}
+                    alt={selectedDetail.nama}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'; }}
+                  />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1.2rem', color: 'var(--usu-green-dark)', lineHeight: 1.25, margin: 0 }}>Detail Prestasi Mahasiswa</h3>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
+                    <span style={{ fontSize: '0.775rem', color: 'var(--text-light)', fontFamily: 'monospace' }}>ID: {selectedDetail.id}</span>
+                    <span style={{ fontSize: '0.7rem', padding: '0.1rem 0.45rem', borderRadius: '4px', backgroundColor: '#ecfdf5', color: '#065f46', fontWeight: 600 }}>{selectedDetail.statusMahasiswa === 'graduate' ? 'Alumni' : 'Mahasiswa Aktif'}</span>
+                  </div>
+                </div>
               </div>
               <button onClick={() => setSelectedDetail(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-light)', padding: '4px' }}>
                 <X size={20} />

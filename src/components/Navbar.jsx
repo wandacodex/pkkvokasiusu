@@ -18,6 +18,7 @@ import {
   Database,
   Menu,
   X,
+  LogIn,
   LogOut,
   ChevronRight,
   ChevronDown,
@@ -25,7 +26,9 @@ import {
   Sparkles,
   Clock,
   ExternalLink,
-  ArrowRight
+  ArrowRight,
+  Newspaper,
+  PlayCircle
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -86,8 +89,14 @@ export default function Navbar() {
       id: 'kemahasiswaan',
       name: 'Kemahasiswaan',
       icon: GraduationCap,
-      matchPrefixes: ['/beasiswa', '/prestasi'],
+      matchPrefixes: ['/beasiswa', '/prestasi', '/kegiatan', '/berita', '/ukm'],
       items: [
+        {
+          name: 'Unit Kegiatan Mahasiswa (UKM)',
+          href: '/ukm',
+          icon: Users,
+          description: 'Direktori 13 UKM resmi Vokasi USU lintas 5 kluster minat & bakat',
+        },
         {
           name: 'Data Beasiswa',
           href: '/beasiswa',
@@ -99,6 +108,24 @@ export default function Navbar() {
           href: '/prestasi',
           icon: Award,
           description: 'Koleksi torehan prestasi mahasiswa terverifikasi',
+        },
+        {
+          name: 'Kegiatan & Jadwal',
+          href: '/kegiatan',
+          icon: Calendar,
+          description: 'Kompetisi, PKM & agenda resmi DIRPP, Ditmawa, DitPLM',
+        },
+        {
+          name: 'Warta & Berita Vokasi',
+          href: '/berita',
+          icon: Newspaper,
+          description: 'Berita resmi Fakultas Vokasi (480+) & USU Pusat (2.139+)',
+        },
+        {
+          name: 'Tutorial Layanan PKK',
+          href: '/layanan-pkk',
+          icon: PlayCircle,
+          description: 'Pusat panduan resmi tracer study, eduroam, kelas & karya akhir USU',
         },
       ],
     },
@@ -123,10 +150,20 @@ export default function Navbar() {
         },
       ],
     },
+    {
+      type: 'link',
+      name: 'Layanan PKK',
+      href: '/layanan-pkk',
+      icon: PlayCircle,
+      exactMatch: false,
+    },
   ];
 
   const isCategoryActive = (category) => {
     if (category.type === 'link') {
+      if (category.href === '/layanan-pkk') {
+        return pathname === '/layanan-pkk' || pathname === '/tutorial';
+      }
       return pathname === category.href;
     }
     return category.matchPrefixes?.some((prefix) => pathname.startsWith(prefix));
@@ -178,7 +215,7 @@ export default function Navbar() {
   useEffect(() => {
     if (['/surat', '/kalender-akademik', '/akreditasi'].includes(pathname)) {
       setMobileExpanded((prev) => ({ ...prev, pendidikan: true }));
-    } else if (['/beasiswa', '/prestasi'].includes(pathname)) {
+    } else if (['/beasiswa', '/prestasi', '/kegiatan', '/berita', '/ukm'].includes(pathname)) {
       setMobileExpanded((prev) => ({ ...prev, kemahasiswaan: true }));
     } else if (['/tracer-study', '/alumni'].includes(pathname)) {
       setMobileExpanded((prev) => ({ ...prev, kealumnian: true }));
@@ -565,11 +602,11 @@ export default function Navbar() {
             {/* Quick Action: Ajukan Surat Permohonan */}
             <Link
               href="/surat"
-              className="usu-button usu-button--primary nav-action-btn-desktop"
+              className="usu-button usu-button--secondary nav-action-btn-desktop"
               style={{
-                minBlockSize: '2.35rem',
-                padding: '0.45rem 0.95rem',
-                fontSize: '0.82rem',
+                minBlockSize: '2.25rem',
+                padding: '0.4rem 0.85rem',
+                fontSize: '0.8rem',
                 fontWeight: 600,
                 textDecoration: 'none',
               }}
@@ -578,30 +615,80 @@ export default function Navbar() {
               <span>Ajukan Surat</span>
             </Link>
 
-            {/* If authenticated session exists, show sleek user management */}
+            {/* If not authenticated, show direct Login gateway button */}
+            {!session && (
+              <Link
+                href="/login"
+                className="usu-button usu-button--primary nav-action-btn-desktop"
+                style={{
+                  minBlockSize: '2.25rem',
+                  padding: '0.4rem 0.95rem',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                }}
+                title="Masuk ke Sistem (Mahasiswa, Pegawai, Admin)"
+              >
+                <LogIn size={14} />
+                <span>Masuk</span>
+              </Link>
+            )}
+
+            {/* If authenticated session exists, show role-aware controls */}
             {session && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Link
-                  href="/kelola"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    padding: '0.4rem 0.75rem',
-                    borderRadius: 'var(--usu-radius-control)',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    color: 'var(--usu-brand-deep)',
-                    backgroundColor: 'var(--usu-surface)',
-                    border: '1px solid var(--usu-border)',
-                    textDecoration: 'none',
-                    whiteSpace: 'nowrap',
-                  }}
-                  title="Panel Pengelolaan Data"
-                >
-                  <Database size={13} />
-                  <span>Panel Data</span>
-                </Link>
+                {session?.user?.role === 'MAHASISWA' ? (
+                  <Link
+                    href="/mahasiswa/dashboard"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      padding: '0.4rem 0.75rem',
+                      borderRadius: 'var(--usu-radius-control)',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      color: 'var(--usu-brand-deep)',
+                      backgroundColor: 'var(--usu-surface)',
+                      border: '1px solid var(--usu-border)',
+                      textDecoration: 'none',
+                      whiteSpace: 'nowrap',
+                    }}
+                    title="Portal Layanan Mahasiswa"
+                  >
+                    <GraduationCap size={14} />
+                    <span>Portal Mhs</span>
+                  </Link>
+                ) : (
+                  <Link
+                    href="/kelola"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      padding: '0.4rem 0.75rem',
+                      borderRadius: 'var(--usu-radius-control)',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      color: 'var(--usu-brand-deep)',
+                      backgroundColor: 'var(--usu-surface)',
+                      border: '1px solid var(--usu-border)',
+                      textDecoration: 'none',
+                      whiteSpace: 'nowrap',
+                    }}
+                    title={
+                      session?.user?.role === 'ADMIN'
+                        ? 'Panel Data Admin (Semua Prodi)'
+                        : `Panel Data Prodi (${session?.user?.prodi || ''})`
+                    }
+                  >
+                    <Database size={13} />
+                    <span>{session?.user?.role === 'ADMIN' ? 'Panel Admin' : 'Panel Prodi'}</span>
+                  </Link>
+                )}
 
                 <div
                   style={{
@@ -615,11 +702,13 @@ export default function Navbar() {
                     fontSize: '0.75rem',
                     fontWeight: 600,
                   }}
-                  title={`Login sebagai ${session?.user?.name || 'Admin'}`}
+                  title={`Login sebagai ${session?.user?.name || 'Pengguna'} (${session?.user?.role || ''}${session?.user?.prodi ? ' - ' + session.user.prodi : ''})`}
                 >
                   <User size={13} />
                   <span style={{ maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {session?.user?.name?.split(' ')[0] || 'Admin'}
+                    {session?.user?.role === 'MAHASISWA'
+                      ? (session?.user?.nim || session?.user?.name?.split(' ')[0] || 'Mhs')
+                      : (session?.user?.name?.split(' ')[0] || 'User')}
                   </span>
                 </div>
 
@@ -639,7 +728,7 @@ export default function Navbar() {
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
                   }}
-                  title="Keluar dari sesi admin"
+                  title="Keluar dari sesi"
                   aria-label="Logout"
                 >
                   <LogOut size={14} />
@@ -833,30 +922,84 @@ export default function Navbar() {
               );
             })}
 
-            {/* Admin Session Controls */}
-            {session && (
+            {/* Non-Authenticated Mobile Login Gateway */}
+            {!session && (
               <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
                 <Link
-                  href="/kelola"
+                  href="/login"
                   onClick={() => setMobileMenuOpen(false)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.75rem',
+                    justifyContent: 'center',
+                    gap: '0.6rem',
                     padding: '0.75rem 1rem',
                     borderRadius: '10px',
                     fontSize: '0.9rem',
                     fontWeight: 700,
-                    color: 'var(--usu-green-dark)',
-                    backgroundColor: 'var(--usu-green-soft)',
-                    border: '1px solid rgba(6, 127, 66, 0.25)',
+                    color: '#ffffff',
+                    backgroundColor: 'var(--usu-brand)',
                     textDecoration: 'none',
-                    marginBottom: '0.5rem',
                   }}
                 >
-                  <Database size={16} />
-                  <span>Panel Pengelolaan Data</span>
+                  <LogIn size={16} />
+                  <span>Masuk ke Sistem (Mahasiswa / Pegawai / Admin)</span>
                 </Link>
+              </div>
+            )}
+
+            {/* Authenticated Session Mobile Controls */}
+            {session && (
+              <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
+                {session?.user?.role === 'MAHASISWA' ? (
+                  <Link
+                    href="/mahasiswa/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                      padding: '0.75rem 1rem',
+                      borderRadius: '10px',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      color: 'var(--usu-green-dark)',
+                      backgroundColor: 'var(--usu-green-soft)',
+                      border: '1px solid rgba(6, 127, 66, 0.25)',
+                      textDecoration: 'none',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <GraduationCap size={16} />
+                    <span>Portal Mahasiswa ({session?.user?.nim || session?.user?.name})</span>
+                  </Link>
+                ) : (
+                  <Link
+                    href="/kelola"
+                    onClick={() => setMobileMenuOpen(false)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                      padding: '0.75rem 1rem',
+                      borderRadius: '10px',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      color: 'var(--usu-green-dark)',
+                      backgroundColor: 'var(--usu-green-soft)',
+                      border: '1px solid rgba(6, 127, 66, 0.25)',
+                      textDecoration: 'none',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <Database size={16} />
+                    <span>
+                      {session?.user?.role === 'ADMIN'
+                        ? 'Panel Pengelolaan Data (Admin)'
+                        : `Panel Data Prodi (${session?.user?.prodi || ''})`}
+                    </span>
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -880,7 +1023,7 @@ export default function Navbar() {
                   }}
                 >
                   <LogOut size={15} />
-                  <span>Keluar dari Akun Admin</span>
+                  <span>Keluar dari Akun</span>
                 </button>
               </div>
             )}

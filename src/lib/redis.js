@@ -22,6 +22,9 @@ export const KEYS = {
   SURAT: 'pkk:surat',
   TRACER: 'pkk:tracer',
   KALENDER: 'pkk:kalender',
+  USERS: 'pkk:users',
+  KEGIATAN: 'pkk:kegiatan',
+  TUTORIAL: 'pkk:tutorial',
 };
 
 // Generic CRUD helpers

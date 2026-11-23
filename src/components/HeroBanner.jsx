@@ -44,7 +44,7 @@ export default function HeroBanner() {
   const institutionalHighlights = [
     { label: '19 Format Baku', desc: 'Word (.docx) Resmi', icon: FileText },
     { label: '3.645+ Penerima', desc: 'Direktori Beasiswa', icon: GraduationCap },
-    { label: '227+ Prestasi', desc: 'Kompetisi Terverifikasi', icon: Award },
+    { label: '107+ Prestasi', desc: 'Kompetisi Terverifikasi', icon: Award },
     { label: '21 Program Studi', desc: '14 D3 & 7 D4 Terapan', icon: BookOpen },
   ];
 

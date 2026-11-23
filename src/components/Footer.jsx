@@ -12,7 +12,8 @@ import {
   BookOpen,
   Sparkles,
   ShieldCheck,
-  Calendar
+  Calendar,
+  PlayCircle
 } from 'lucide-react';
 
 export default function Footer() {
@@ -190,6 +191,12 @@ export default function Footer() {
                 <Link href="/kalender-akademik" style={{ color: 'rgba(255, 255, 255, 0.82)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', transition: 'color 0.2s' }} className="footer-link">
                   <Calendar size={15} style={{ color: 'var(--usu-gold)', flexShrink: 0 }} />
                   <span>Kalender Akademik USU</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/layanan-pkk" style={{ color: 'rgba(255, 255, 255, 0.82)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', transition: 'color 0.2s' }} className="footer-link">
+                  <PlayCircle size={15} style={{ color: 'var(--usu-gold)', flexShrink: 0 }} />
+                  <span>Tutorial Layanan PKK</span>
                 </Link>
               </li>
             </ul>
