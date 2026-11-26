@@ -22,6 +22,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { AKREDITASI_DATA } from '@/src/lib/akreditasiData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function AkreditasiPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -133,6 +134,7 @@ export default function AkreditasiPage() {
               }}
             >
               Sertifikat & SK Akreditasi Program Studi
+              <UsuMotion variant="circle-pri" size="hero" />
             </h1>
 
             <p
@@ -150,7 +152,7 @@ export default function AkreditasiPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
                 gap: '0.75rem',
               }}
             >
@@ -229,7 +231,7 @@ export default function AkreditasiPage() {
       {/* Main Content Area */}
       <div className="container" style={{ marginTop: '-1.5rem', position: 'relative', zIndex: 20 }}>
         {/* Search & Filter Control Card */}
-        <div
+        <div className="usu-filter-panel"
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '20px',
@@ -404,6 +406,7 @@ export default function AkreditasiPage() {
           <div style={{ fontSize: '0.925rem', color: 'var(--text-muted)' }}>
             Menampilkan <strong style={{ color: 'var(--usu-green-dark)' }}>{filteredData.length}</strong> dari{' '}
             <strong>{AKREDITASI_DATA.length}</strong> program studi terakreditasi
+            <UsuMotion variant="pixel-sec2" size="small" />
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
             <CheckCircle2 size={15} style={{ color: 'var(--usu-green)' }} />
@@ -416,7 +419,7 @@ export default function AkreditasiPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
               gap: '1.35rem',
             }}
           >
@@ -545,7 +548,7 @@ export default function AkreditasiPage() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.55rem' }}>
+                  <div className="usu-inline-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.55rem' }}>
                     <button
                       type="button"
                       onClick={() => setActivePdfPreview(item)}

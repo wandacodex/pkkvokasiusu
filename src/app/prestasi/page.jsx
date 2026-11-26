@@ -30,6 +30,7 @@ import { PRODI_LIST } from '@/src/lib/mockData';
 import ModalForm from '@/src/components/ModalForm';
 import ConfirmModal from '@/src/components/ConfirmModal';
 import Toast from '@/src/components/Toast';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function PrestasiPage() {
   const { data: session } = useSession();
@@ -182,27 +183,34 @@ export default function PrestasiPage() {
     }
   }, [session]);
 
-  // Filter list
-  const filteredList = prestasiList.filter((item) => {
-    const matchSearch =
-      !searchQuery ||
-      item.nama?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.nim?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.namaKompetisi?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.capaian?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.penyelenggara?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.prodi?.toLowerCase().includes(searchQuery.toLowerCase());
+  // Filter list & Urutkan berdasarkan tanggal capaian prestasi terbaru (descending)
+  const filteredList = prestasiList
+    .filter((item) => {
+      const matchSearch =
+        !searchQuery ||
+        item.nama?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.nim?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.namaKompetisi?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.capaian?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.penyelenggara?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.prodi?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchTingkat = selectedTingkat === 'Semua' 
-      ? true 
-      : (selectedTingkat === 'Wilayah/Provinsi' || selectedTingkat === 'Daerah')
-        ? (item.tingkat === 'Wilayah/Provinsi' || item.tingkat === 'Regional' || item.tingkat === 'Daerah')
-        : item.tingkat === selectedTingkat;
-    const matchTahun = selectedTahun === 'Semua' || String(item.tahun) === String(selectedTahun);
-    const matchProdi = selectedProdi === 'Semua' || item.prodi === selectedProdi;
+      const matchTingkat = selectedTingkat === 'Semua'
+        ? true
+        : (selectedTingkat === 'Wilayah/Provinsi' || selectedTingkat === 'Daerah')
+          ? (item.tingkat === 'Wilayah/Provinsi' || item.tingkat === 'Regional' || item.tingkat === 'Daerah')
+          : item.tingkat === selectedTingkat;
+      const matchTahun = selectedTahun === 'Semua' || String(item.tahun) === String(selectedTahun);
+      const matchProdi = selectedProdi === 'Semua' || item.prodi === selectedProdi;
 
-    return matchSearch && matchTingkat && matchTahun && matchProdi;
-  });
+      return matchSearch && matchTingkat && matchTahun && matchProdi;
+    })
+    .sort((a, b) => {
+      const dateB = b.isoDate ? new Date(b.isoDate).getTime() : (b.tahun ? new Date(b.tahun, 0, 1).getTime() : 0);
+      const dateA = a.isoDate ? new Date(a.isoDate).getTime() : (a.tahun ? new Date(a.tahun, 0, 1).getTime() : 0);
+      if (dateB !== dateA) return dateB - dateA;
+      return (b.tahun || 0) - (a.tahun || 0);
+    });
 
   // Calculate dynamic stats strictly from filteredList
   const totalPrestasi = filteredList.length;
@@ -254,9 +262,10 @@ export default function PrestasiPage() {
               </div>
               <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.6rem)', color: '#ffffff', fontWeight: 800, fontFamily: 'Outfit, sans-serif', marginBottom: '0.75rem' }}>
                 Data Mahasiswa Berprestasi Fakultas Vokasi USU
+                <UsuMotion variant="flower-sec2" size="hero" />
               </h1>
               <p style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.85)', lineHeight: 1.6 }}>
-                Rekam jejak 107 torehan prestasi autentik mahasiswa Fakultas Vokasi Universitas Sumatera Utara
+                Rekam jejak 71 torehan prestasi autentik mahasiswa Fakultas Vokasi Universitas Sumatera Utara
                 dalam ajang kompetisi kejuaraan Wilayah, Nasional, hingga Internasional (Data Resmi Fakultas Vokasi USU).
               </p>
             </div>
@@ -279,7 +288,7 @@ export default function PrestasiPage() {
 
       {/* Stats Summary Bar */}
       <div className="container" style={{ marginTop: '-1.75rem', position: 'relative', zIndex: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
           <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.25rem' }}>
             <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--usu-gold-light)', color: '#b45309', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Award size={24} />
@@ -289,6 +298,7 @@ export default function PrestasiPage() {
               <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
                 {totalMahasiswaUnik} Mahasiswa Unik (NIM)
               </div>
+              <UsuMotion variant="flower-ora" size="small" />
             </div>
           </div>
 
@@ -352,8 +362,8 @@ export default function PrestasiPage() {
           </div>
         )}
 
-        <div className="card" style={{ padding: '1.25rem', marginBottom: '1.75rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1rem', alignItems: 'center' }}>
+        <div className="card usu-filter-panel" style={{ padding: '1.25rem', marginBottom: '1.75rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '1rem', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
               <input
                 type="text"
@@ -407,7 +417,7 @@ export default function PrestasiPage() {
             </div>
 
             {/* View Mode Switcher */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.4rem' }}>
+            <div className="usu-view-controls" style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.4rem' }}>
               <button
                 onClick={() => setViewMode('grid')}
                 className={`btn btn-sm ${viewMode === 'grid' ? 'btn-primary' : 'btn-outline'}`}
@@ -429,12 +439,13 @@ export default function PrestasiPage() {
         </div>
 
         {/* Status Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+        <div className="usu-result-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <div>
             Menampilkan <strong>{totalPrestasi}</strong> capaian prestasi mahasiswa ({totalMahasiswaUnik} mahasiswa unik)
             {selectedTahun !== 'Semua' && ` • Tahun ${selectedTahun}`}
             {selectedProdi !== 'Semua' && ` • Prodi ${selectedProdi}`}
             {selectedTingkat !== 'Semua' && ` • ${selectedTingkat}`}
+            <UsuMotion variant="pixel-sec2" size="small" />
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
             Halaman {currentPage} dari {totalPages}
@@ -474,7 +485,7 @@ export default function PrestasiPage() {
           </div>
         ) : viewMode === 'grid' ? (
           /* Grid View Cards */
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.5rem' }}>
             {paginatedList.map((item) => (
               <motion.div
                 key={item.id}
@@ -578,7 +589,7 @@ export default function PrestasiPage() {
           </div>
         ) : (
           /* Table View */
-          <div className="table-wrapper">
+          <div role="region" aria-label="Data prestasi mahasiswa" tabIndex={0} className="table-wrapper">
             <table className="custom-table" style={{ fontSize: '0.875rem' }}>
               <thead>
                 <tr>
@@ -727,7 +738,7 @@ export default function PrestasiPage() {
                   />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', color: 'var(--usu-green-dark)', lineHeight: 1.25, margin: 0 }}>Detail Prestasi Mahasiswa</h3>
+                  <h3 style={{ fontSize: '1.2rem', color: 'var(--usu-green-dark)', lineHeight: 1.25, margin: 0 }}>Detail Prestasi Mahasiswa<UsuMotion variant="plusx-sec2" /></h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
                     <span style={{ fontSize: '0.775rem', color: 'var(--text-light)', fontFamily: 'monospace' }}>ID: {selectedDetail.id}</span>
                     <span style={{ fontSize: '0.7rem', padding: '0.1rem 0.45rem', borderRadius: '4px', backgroundColor: '#ecfdf5', color: '#065f46', fontWeight: 600 }}>{selectedDetail.statusMahasiswa === 'graduate' ? 'Alumni' : 'Mahasiswa Aktif'}</span>
@@ -739,7 +750,7 @@ export default function PrestasiPage() {
               </button>
             </div>
 
-            <div className="modal-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', fontSize: '0.9rem' }}>
+            <div className="modal-body usu-inline-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', fontSize: '0.9rem' }}>
               <div style={{ gridColumn: 'span 2', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.2rem' }}>Nama Kompetisi / Kejuaraan</div>
                 <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--usu-green-dark)', lineHeight: 1.35 }}>{selectedDetail.namaKompetisi}</div>

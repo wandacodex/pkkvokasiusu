@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Sparkles
 } from 'lucide-react';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function HeroBanner() {
   const heroRef = useRef(null);
@@ -44,7 +45,7 @@ export default function HeroBanner() {
   const institutionalHighlights = [
     { label: '19 Format Baku', desc: 'Word (.docx) Resmi', icon: FileText },
     { label: '3.645+ Penerima', desc: 'Direktori Beasiswa', icon: GraduationCap },
-    { label: '107+ Prestasi', desc: 'Kompetisi Terverifikasi', icon: Award },
+    { label: '71+ Prestasi', desc: 'Kompetisi Terverifikasi', icon: Award },
     { label: '21 Program Studi', desc: '14 D3 & 7 D4 Terapan', icon: BookOpen },
   ];
 
@@ -104,11 +105,9 @@ export default function HeroBanner() {
           <div ref={leftColRef} className="hero-left-column">
             {/* Signature Title Fill Badge (Matching vokasi.usu.ac.id) */}
             <div className="title-fill title-fill--dark" style={{ marginBottom: '1.25rem' }}>
-              <div className="title-fill__icon">
-                <img src="/ornament/flower-ora.svg" alt="Vokasi USU" />
-              </div>
               <span className="title-fill__text" style={{ color: '#fff5d6', fontWeight: 600 }}>
                 Fakultas Vokasi • Universitas Sumatera Utara
+                <UsuMotion variant="flower-ora" size="badge" />
               </span>
             </div>
 
@@ -185,7 +184,7 @@ export default function HeroBanner() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))',
                 gap: '0.75rem',
               }}
             >

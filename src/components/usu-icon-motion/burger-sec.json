@@ -1,0 +1,19 @@
+{
+  "asset": "burger-sec",
+  "duration": 820,
+  "frames": [
+    {
+      "transform": "translateX(-60%) rotate(-32deg) scaleY(.45)",
+      "opacity": 0
+    },
+    {
+      "transform": "translateX(8%) rotate(8deg) scaleY(1.05)",
+      "opacity": 1,
+      "offset": 0.76
+    },
+    {
+      "transform": "none",
+      "opacity": 1
+    }
+  ]
+}

@@ -36,6 +36,7 @@ import {
   OFFICIAL_USU_KALENDER_API,
   OFFICIAL_USU_KALENDER_PAGE
 } from '@/src/lib/kalenderData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 const DAYS_OF_WEEK = [
   { name: 'Senin', isWeekend: false },
@@ -766,6 +767,7 @@ export default function KalenderAkademikPage() {
               }}
             >
               Kalender Akademik
+              <UsuMotion variant="circle-pri" size="hero" />
             </h1>
             <p
               style={{
@@ -1183,6 +1185,7 @@ export default function KalenderAkademikPage() {
                 }}
               >
                 {MONTH_NAMES_INDO[viewDate.getMonth()]} {viewDate.getFullYear()}
+                <UsuMotion variant="stripe-pri" />
               </h2>
 
               {/* Right Column: Academic Year Label */}
@@ -1449,11 +1452,12 @@ export default function KalenderAkademikPage() {
               }}
             >
               Keterangan Warna Kalender:
+              <UsuMotion variant="plusx-sec2" size="small" />
             </p>
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
                 gap: '0.75rem 1.25rem',
                 backgroundColor: '#f8fafc',
                 padding: '1.25rem',
@@ -1579,7 +1583,7 @@ export default function KalenderAkademikPage() {
               </div>
 
               {/* Instant Search Box */}
-              <div style={{ position: 'relative', width: '100%', maxWidth: '340px', minWidth: '220px', flex: '1 1 240px', boxSizing: 'border-box' }}>
+              <div style={{ position: 'relative', width: '100%', maxWidth: '340px', minWidth: 0, flex: '1 1 240px', boxSizing: 'border-box' }}>
                 <input
                   type="text"
                   placeholder="Cari kegiatan (mis: KRS, UTS, Wisuda)..."
@@ -1660,6 +1664,7 @@ export default function KalenderAkademikPage() {
                       }}
                     >
                       KALENDER AKADEMIK UNIVERSITAS SUMATERA UTARA SEMESTER GANJIL T.A. {currentCalendar.year}
+                      <UsuMotion variant="flower-ora" />
                     </h3>
                     <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '0.25rem' }}>
                       Rincian agenda dan kegiatan akademik operasional perkuliahan semester ganjil
@@ -1712,7 +1717,7 @@ export default function KalenderAkademikPage() {
                           boxSizing: 'border-box',
                         }}
                       >
-                        <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
+                        <div role="region" aria-label="Jadwal akademik semester ganjil" tabIndex={0} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
                           {/* Fixed Column Widths across ALL tables ensuring 100% vertical alignment symmetry */}
                           <table style={{ width: '100%', minWidth: '720px', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                             <colgroup>
@@ -1862,6 +1867,7 @@ export default function KalenderAkademikPage() {
                       }}
                     >
                       KALENDER AKADEMIK UNIVERSITAS SUMATERA UTARA SEMESTER GENAP T.A. {currentCalendar.year}
+                      <UsuMotion variant="pixel-sec2" />
                     </h3>
                     <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '0.25rem' }}>
                       Rincian agenda dan kegiatan akademik operasional perkuliahan semester genap
@@ -1914,7 +1920,7 @@ export default function KalenderAkademikPage() {
                           boxSizing: 'border-box',
                         }}
                       >
-                        <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
+                        <div role="region" aria-label="Jadwal akademik semester genap" tabIndex={0} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
                           {/* Fixed Column Widths across ALL tables ensuring 100% vertical alignment symmetry */}
                           <table style={{ width: '100%', minWidth: '720px', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                             <colgroup>
@@ -2137,6 +2143,7 @@ export default function KalenderAkademikPage() {
               }}
             >
               {modalEvent.title}
+              <UsuMotion variant="flower-sec2" />
             </h3>
 
             <div
@@ -2296,6 +2303,7 @@ export default function KalenderAkademikPage() {
                 </span>
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: 'Outfit, sans-serif' }}>
                   {adminModalMode === 'edit' ? 'Edit Kegiatan Akademik' : 'Tambah Kegiatan Akademik Baru'}
+                  <UsuMotion variant="plusx-sec2" />
                 </h3>
               </div>
               <button
@@ -2342,7 +2350,7 @@ export default function KalenderAkademikPage() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="usu-inline-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '0.35rem' }}>
                     Kategori <span style={{ color: '#dc2626' }}>*</span>
@@ -2391,7 +2399,7 @@ export default function KalenderAkademikPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="usu-inline-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '0.35rem' }}>
                     Tanggal Mulai <span style={{ color: '#dc2626' }}>*</span>
@@ -2432,7 +2440,7 @@ export default function KalenderAkademikPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="usu-inline-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '0.35rem' }}>
                     Tipe Hari

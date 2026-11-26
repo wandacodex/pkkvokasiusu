@@ -1,0 +1,19 @@
+{
+  "asset": "circle-sec2",
+  "duration": 860,
+  "frames": [
+    {
+      "transform": "translate(-62%, 58%) rotate(-120deg) scale(.4)",
+      "opacity": 0
+    },
+    {
+      "transform": "translate(8%, -9%) rotate(15deg) scale(1.13)",
+      "opacity": 1,
+      "offset": 0.76
+    },
+    {
+      "transform": "none",
+      "opacity": 1
+    }
+  ]
+}

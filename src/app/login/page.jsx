@@ -21,6 +21,7 @@ import {
   Search,
   ExternalLink
 } from 'lucide-react';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function UnifiedLoginPage() {
   const router = useRouter();
@@ -272,6 +273,7 @@ export default function UnifiedLoginPage() {
               }}
             >
               Portal Masuk Sivitas Akademika
+              <UsuMotion variant="flower-ora" size="hero" />
             </h1>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
               Terhubung langsung dengan basis data resmi <strong>direktori.usu.ac.id</strong> untuk Mahasiswa, Pegawai, dan Administrator.
@@ -279,7 +281,7 @@ export default function UnifiedLoginPage() {
           </div>
 
           {/* Role Rules Info Strip */}
-          <div
+          <div className="usu-role-strip"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
@@ -601,11 +603,11 @@ export default function UnifiedLoginPage() {
             >
               <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#475569', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <Info size={13} style={{ color: 'var(--usu-brand)' }} />
-                <span>Akun Pengujian Demo (Klik untuk Isi Otomatis):</span>
+                <span>Akun Pengujian Demo (Klik untuk Isi Otomatis):<UsuMotion variant="pixel-sec2" size="small" /></span>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.45rem' }}>
+            <div className="usu-inline-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.45rem' }}>
               <button
                 type="button"
                 onClick={() => handleFillDemo('210502014', '2002-05-17')}

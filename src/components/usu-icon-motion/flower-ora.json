@@ -1,0 +1,19 @@
+{
+  "asset": "flower-ora",
+  "duration": 1100,
+  "frames": [
+    {
+      "transform": "translateY(24%) rotate(-55deg) scale(.45)",
+      "opacity": 0
+    },
+    {
+      "transform": "translateY(-5%) rotate(8deg) scale(1.16)",
+      "opacity": 1,
+      "offset": 0.76
+    },
+    {
+      "transform": "none",
+      "opacity": 1
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import {
   FileText
 } from 'lucide-react';
 import { parseExcelFile, downloadSampleTemplate } from '@/src/lib/excelHelper';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function ExcelImportModal({
   isOpen,
@@ -172,6 +173,7 @@ export default function ExcelImportModal({
             <div>
               <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>
                 Import Data {typeLabels[type]}
+                <UsuMotion variant="pixel-sec2" />
               </h3>
               <p style={{ margin: 0, fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.75)' }}>
                 Unggah berkas Microsoft Excel (.xlsx / .xls / .csv) untuk input massal

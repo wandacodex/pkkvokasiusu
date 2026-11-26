@@ -68,6 +68,14 @@ export async function GET(request) {
       );
     }
 
+    // Urutkan selalu berdasarkan tanggal capaian prestasi terbaru (descending)
+    result.sort((a, b) => {
+      const dateB = b.isoDate ? new Date(b.isoDate).getTime() : (b.tahun ? new Date(b.tahun, 0, 1).getTime() : 0);
+      const dateA = a.isoDate ? new Date(a.isoDate).getTime() : (a.tahun ? new Date(a.tahun, 0, 1).getTime() : 0);
+      if (dateB !== dateA) return dateB - dateA;
+      return (b.tahun || 0) - (a.tahun || 0);
+    });
+
     // Statistik Prestasi Mahasiswa Dinamis & Konsisten (Dihitung dari `result` yang difilter)
     const totalPrestasi = result.length;
     const totalMahasiswaUnik = new Set(result.map(p => p.nim).filter(Boolean)).size;

@@ -1,0 +1,19 @@
+{
+  "asset": "circle-pri",
+  "duration": 1450,
+  "frames": [
+    {
+      "transform": "rotate(-85deg) scale(.66)",
+      "opacity": 0.2
+    },
+    {
+      "transform": "rotate(8deg) scale(1.08)",
+      "opacity": 1,
+      "offset": 0.72
+    },
+    {
+      "transform": "rotate(0) scale(1)",
+      "opacity": 1
+    }
+  ]
+}

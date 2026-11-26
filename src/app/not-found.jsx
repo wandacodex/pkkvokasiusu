@@ -20,6 +20,7 @@ import {
   Sparkles,
   PlayCircle
 } from 'lucide-react';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function NotFound() {
   const router = useRouter();
@@ -66,7 +67,7 @@ export default function NotFound() {
     },
     {
       title: 'Mahasiswa Berprestasi',
-      desc: 'Rekapitulasi 107 juara tingkat Internasional, Nasional & Wilayah.',
+      desc: 'Rekapitulasi 71 juara tingkat Internasional, Nasional & Wilayah.',
       href: '/prestasi',
       icon: Award,
       color: '#0284c7',
@@ -271,6 +272,7 @@ export default function NotFound() {
           }}
         >
           Oops! Halaman Yang Kamu Tuju Sedang Berpindah Jalur
+          <UsuMotion variant="circle-pri" />
         </motion.h2>
 
         <motion.p
@@ -403,13 +405,14 @@ export default function NotFound() {
             <Sparkles size={16} style={{ color: 'var(--usu-gold)' }} />
             <h3 style={{ fontSize: '1.05rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Destinasi Layanan Utama PKK Vokasi USU
+              <UsuMotion variant="plusx-sec2" />
             </h3>
           </div>
 
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
               gap: '1rem',
             }}
           >

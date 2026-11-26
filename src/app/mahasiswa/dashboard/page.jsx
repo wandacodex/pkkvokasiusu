@@ -23,6 +23,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { TEMPLATE_SURAT } from '@/src/lib/mockData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function MahasiswaDashboardPage() {
   const { data: session, status } = useSession();
@@ -57,7 +58,10 @@ export default function MahasiswaDashboardPage() {
     return (
       <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', color: 'var(--usu-brand)' }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>Memuat Portal Mahasiswa...</div>
+          <div role="status" style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+            Memuat Portal Mahasiswa...
+            <UsuMotion variant="flower-ora" size="small" />
+          </div>
           <p style={{ color: 'var(--text-light)', fontSize: '0.9rem' }}>Menyiapkan data profil dan layanan</p>
         </div>
       </div>
@@ -137,6 +141,7 @@ export default function MahasiswaDashboardPage() {
                 </div>
                 <h1 style={{ fontSize: 'clamp(1.5rem, 2.8vw, 2.1rem)', fontWeight: 800, color: '#ffffff', margin: '0 0 0.35rem' }}>
                   Selamat Datang, {user.name || 'Mahasiswa Vokasi'}
+                  <UsuMotion variant="flower-ora" size="hero" />
                 </h1>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.9)' }}>
                   <span>NIM: <strong>{user.nim || user.username || '-'}</strong></span>
@@ -233,9 +238,10 @@ export default function MahasiswaDashboardPage() {
       <div className="container" style={{ marginTop: '2.5rem' }}>
         <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--usu-brand-deep)', marginBottom: '1.25rem' }}>
           Layanan Cepat Mahasiswa
+          <UsuMotion variant="plusx-sec2" />
         </h2>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1.25rem' }}>
           {/* Service 1: Surat */}
           <div className="card" style={{ padding: '1.5rem', borderRadius: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
@@ -371,6 +377,7 @@ export default function MahasiswaDashboardPage() {
             <div>
               <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--usu-brand-deep)', margin: 0 }}>
                 Informasi Kegiatan & Kompetisi Terkini
+                <UsuMotion variant="stripe-pri" />
               </h2>
               <p style={{ fontSize: '0.825rem', color: 'var(--text-light)', margin: '2px 0 0' }}>
                 Bersumber resmi dari DIRPP, DITMAWALUMNI, dan DITPLM Universitas Sumatera Utara
@@ -382,7 +389,7 @@ export default function MahasiswaDashboardPage() {
             </Link>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.25rem' }}>
             {kegiatanList.map((keg) => (
               <div
                 key={keg.id}

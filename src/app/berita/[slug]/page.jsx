@@ -11,6 +11,7 @@ import {
   Newspaper
 } from 'lucide-react';
 import { fetchBeritaDetail } from '@/src/lib/beritaData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export const revalidate = 300; // Cache 5 menit
 
@@ -123,6 +124,7 @@ export default async function BeritaDetailPage({ params }) {
             }}
           >
             {article.title}
+            <UsuMotion variant="stripe-pri" size="hero" />
           </h1>
         </div>
       </section>

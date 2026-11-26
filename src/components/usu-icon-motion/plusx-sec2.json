@@ -1,0 +1,19 @@
+{
+  "asset": "plusx-sec2",
+  "duration": 1080,
+  "frames": [
+    {
+      "transform": "rotate(45deg) scale(.43)",
+      "opacity": 0.05
+    },
+    {
+      "transform": "rotate(-6deg) scale(1.16)",
+      "opacity": 1,
+      "offset": 0.73
+    },
+    {
+      "transform": "rotate(0) scale(1)",
+      "opacity": 1
+    }
+  ]
+}

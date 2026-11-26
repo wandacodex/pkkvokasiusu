@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { UKM_VOKASI_DATA, getUkmBySlug } from '@/src/lib/ukmData';
 import UkmMemberTableClient from './UkmMemberTableClient';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export function generateStaticParams() {
   return UKM_VOKASI_DATA.map((ukm) => ({
@@ -119,7 +120,7 @@ export default function UkmDetailPage({ params }) {
             </span>
           </div>
 
-          <h1 className="ukm-hero-title">{ukm.name}</h1>
+          <h1 className="ukm-hero-title">{ukm.name}<UsuMotion variant="flower-ora" size="hero" /></h1>
 
           <p className="ukm-hero-subtitle">
             {ukm.tagline}
@@ -347,6 +348,7 @@ export default function UkmDetailPage({ params }) {
               </div>
               <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: 0 }}>
                 Tentang {ukm.name}
+                <UsuMotion variant="circle-pri" />
               </h2>
             </div>
 
@@ -404,6 +406,7 @@ export default function UkmDetailPage({ params }) {
               <div>
                 <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: 0 }}>
                   Pembina & Pimpinan Inti
+                  <UsuMotion variant="plusx-sec2" />
                 </h2>
                 <p style={{ fontSize: '0.825rem', color: '#64748b', margin: '2px 0 0' }}>
                   Struktur dewan pembimbing dosen dan badan pengurus harian mahasiswa
@@ -415,8 +418,9 @@ export default function UkmDetailPage({ params }) {
             <div style={{ marginBottom: '1.75rem' }}>
               <h3 style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--usu-brand)', textTransform: 'uppercase', marginBottom: '0.65rem' }}>
                 Dosen Pembina / Pembimbing
+                <UsuMotion variant="stripe-pri" />
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.85rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '0.85rem' }}>
                 {ukm.pembimbing.map((p) => (
                   <div
                     key={p.nama}
@@ -476,8 +480,9 @@ export default function UkmDetailPage({ params }) {
             <div>
               <h3 style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--usu-brand)', textTransform: 'uppercase', marginBottom: '0.65rem' }}>
                 Pimpinan Mahasiswa (BPH)
+                <UsuMotion variant="flower-sec2" />
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.85rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '0.85rem' }}>
                 {/* Ketua */}
                 <div
                   style={{
@@ -633,6 +638,7 @@ export default function UkmDetailPage({ params }) {
                 <div>
                   <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: 0 }}>
                     Divisi & Bidang Kerja
+                    <UsuMotion variant="pixel-sec2" />
                   </h2>
                   <p style={{ fontSize: '0.825rem', color: '#64748b', margin: '2px 0 0' }}>
                     Pembagian bidang kegiatan penugasan anggota
@@ -680,7 +686,7 @@ export default function UkmDetailPage({ params }) {
                       <div
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
                           gap: '0.55rem',
                         }}
                       >
@@ -751,6 +757,7 @@ export default function UkmDetailPage({ params }) {
                 <div>
                   <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: 0 }}>
                     Daftar Lengkap Anggota
+                    <UsuMotion variant="stripe-pri" />
                   </h2>
                   <p style={{ fontSize: '0.825rem', color: '#64748b', margin: '2px 0 0' }}>
                     Daftar {ukm.totalAnggota} sivitas pembimbing dan mahasiswa terdaftar SK
@@ -783,6 +790,7 @@ export default function UkmDetailPage({ params }) {
               <div>
                 <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: 0 }}>
                   Informasi Kontak & Sekretariat
+                  <UsuMotion variant="flower-ora" />
                 </h2>
                 <p style={{ fontSize: '0.825rem', color: '#64748b', margin: '2px 0 0' }}>
                   Pusat koordinasi kemahasiswaan dan sekretariat resmi
@@ -793,7 +801,7 @@ export default function UkmDetailPage({ params }) {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
                 gap: '1rem',
               }}
             >
@@ -857,13 +865,14 @@ export default function UkmDetailPage({ params }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--usu-brand)', margin: 0 }}>
                   UKM Lainnya di Kluster {ukm.kluster}
+                  <UsuMotion variant="circle-pri" />
                 </h3>
                 <Link href="/ukm" style={{ fontSize: '0.8rem', color: 'var(--usu-brand)', fontWeight: 700, textDecoration: 'none' }}>
                   Lihat Semua UKM →
                 </Link>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.85rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '0.85rem' }}>
                 {relatedUkm.map((rukm) => (
                   <Link
                     key={rukm.id}

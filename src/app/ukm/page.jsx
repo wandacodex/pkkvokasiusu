@@ -12,6 +12,7 @@ import {
   Info
 } from 'lucide-react';
 import { UKM_VOKASI_DATA } from '@/src/lib/ukmData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 // Helper mapping nama bidang persis sesuai kategori Ditmawa USU
 function getKategoriBidang(ukm) {
@@ -87,7 +88,7 @@ export default function UkmVokasiPage() {
             </ol>
           </nav>
 
-          <h1 className="ukm-hero-title">Unit Kegiatan Mahasiswa</h1>
+          <h1 className="ukm-hero-title">Unit Kegiatan Mahasiswa<UsuMotion variant="flower-sec2" size="hero" /></h1>
           <p className="ukm-hero-subtitle">
             Wadah aktivitas kemahasiswaan luar kelas untuk mengembangkan minat, bakat dan keahlian tertentu
           </p>
@@ -100,7 +101,7 @@ export default function UkmVokasiPage() {
       <section className="ukm-directory-section" aria-label="Daftar Bidang UKM Fakultas Vokasi USU">
         {/* Judul Halaman Ditengah */}
         <div className="ukm-directory-header">
-          <h2 className="ukm-directory-heading">Daftar Bidang UKM Fakultas Vokasi USU</h2>
+          <h2 className="ukm-directory-heading">Daftar Bidang UKM Fakultas Vokasi USU<UsuMotion variant="pixel-sec2" /></h2>
         </div>
 
         {/* Toolbar: Search Bar di Kiri, Toggle Grid/Tabel di Kanan */}
@@ -215,7 +216,7 @@ export default function UkmVokasiPage() {
         ) : (
           /* ===== TAMPILAN TABEL: Persis Struktur Ditmawa USU ===== */
           <div className="ukm-table-card">
-            <div className="ukm-table-scroll">
+            <div role="region" aria-label="Daftar Unit Kegiatan Mahasiswa" tabIndex={0} className="ukm-table-scroll">
               <table className="ukm-table">
                 <thead>
                   <tr>

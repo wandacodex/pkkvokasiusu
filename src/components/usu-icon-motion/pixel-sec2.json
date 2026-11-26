@@ -1,0 +1,22 @@
+{
+  "asset": "pixel-sec2",
+  "duration": 1090,
+  "frames": [
+    {
+      "transform": "translate(-4px,4px) scale(.7)",
+      "clipPath": "inset(100% 0 0 0)",
+      "opacity": 0.15
+    },
+    {
+      "transform": "translate(0) scale(1.07)",
+      "clipPath": "inset(0)",
+      "opacity": 1,
+      "offset": 0.79
+    },
+    {
+      "transform": "scale(1)",
+      "clipPath": "inset(0)",
+      "opacity": 1
+    }
+  ]
+}

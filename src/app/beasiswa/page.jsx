@@ -27,6 +27,7 @@ import { PRODI_LIST } from '@/src/lib/mockData';
 import ModalForm from '@/src/components/ModalForm';
 import ConfirmModal from '@/src/components/ConfirmModal';
 import Toast from '@/src/components/Toast';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function BeasiswaPage() {
   const { data: session } = useSession();
@@ -146,15 +147,14 @@ export default function BeasiswaPage() {
   // Export CSV
   const handleExportCSV = () => {
     if (filteredList.length === 0) return;
-    const headers = ['No', 'NIM', 'Nama Mahasiswa', 'Program Studi', 'Jenis Beasiswa', 'Periode Tahun', 'IPK'];
+    const headers = ['No', 'NIM', 'Nama Mahasiswa', 'Program Studi', 'Jenis Beasiswa', 'Periode Tahun'];
     const rows = filteredList.map((item, idx) => [
       idx + 1,
       item.nim,
       `"${item.namaMahasiswa}"`,
       `"${item.prodi}"`,
       `"${item.jenisBeasiswa}"`,
-      item.periodeTahun || '-',
-      item.ipk || '-'
+      item.periodeTahun || '-'
     ]);
 
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
@@ -243,6 +243,7 @@ export default function BeasiswaPage() {
               </div>
               <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.6rem)', color: '#ffffff', fontWeight: 800, fontFamily: 'Outfit, sans-serif', marginBottom: '0.75rem' }}>
                 Data Penerima Beasiswa Fakultas Vokasi USU
+                <UsuMotion variant="flower-ora" size="hero" />
               </h1>
               <p style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.85)', lineHeight: 1.6 }}>
                 Direktori resmi basis data 3.645+ penerima beasiswa Fakultas Vokasi Universitas Sumatera Utara
@@ -268,13 +269,13 @@ export default function BeasiswaPage() {
 
       {/* KPI Cards Bar */}
       <div className="container" style={{ marginTop: '-1.75rem', position: 'relative', zIndex: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '1.25rem' }}>
           <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.25rem' }}>
             <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--usu-green-soft)', color: 'var(--usu-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Users size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--usu-green-dark)' }}>{totalCatatan} Catatan</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--usu-green-dark)' }}>{totalCatatan} Catatan<UsuMotion variant="flower-sec2" size="small" /></div>
               <div style={{ fontSize: '0.825rem', color: 'var(--text-light)' }}>
                 {totalMahasiswaUnik} Mahasiswa Unik (NIM)
               </div>
@@ -341,8 +342,8 @@ export default function BeasiswaPage() {
           </div>
         )}
 
-        <div className="card" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', alignItems: 'center' }}>
+        <div className="card usu-filter-panel" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '1rem', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
               <input
                 type="text"
@@ -398,12 +399,13 @@ export default function BeasiswaPage() {
         </div>
 
         {/* Status Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+        <div className="usu-result-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <div>
             Menampilkan <strong>{totalCatatan}</strong> catatan beasiswa ({totalMahasiswaUnik} mahasiswa unik)
             {selectedTahun !== 'Semua' && ` • Periode ${selectedTahun}`}
             {selectedProdi !== 'Semua' && ` • Prodi ${selectedProdi}`}
             {selectedJenis !== 'Semua' && ` • Skema ${selectedJenis}`}
+            <UsuMotion variant="pixel-sec2" size="small" />
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
             Halaman {currentPage} dari {totalPages}
@@ -411,7 +413,7 @@ export default function BeasiswaPage() {
         </div>
 
         {/* Data Table */}
-        <div className="table-wrapper">
+        <div role="region" aria-label="Data penerima beasiswa" tabIndex={0} className="table-wrapper">
           <table className="custom-table">
             <thead>
               <tr>
@@ -420,21 +422,20 @@ export default function BeasiswaPage() {
                 <th>Nama Mahasiswa</th>
                 <th>Program Studi</th>
                 <th>Jenis Beasiswa</th>
-                <th style={{ width: '100px', textAlign: 'center' }}>Periode</th>
-                <th style={{ width: '80px', textAlign: 'center' }}>IPK</th>
+                <th style={{ width: '110px', textAlign: 'center' }}>Periode</th>
                 {session && <th style={{ textAlign: 'right', width: '110px' }}>Aksi Kelola</th>}
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={session ? 8 : 7} style={{ textAlign: 'center', padding: '3rem' }}>
+                  <td colSpan={session ? 7 : 6} style={{ textAlign: 'center', padding: '3rem' }}>
                     <div style={{ color: 'var(--usu-green)', fontWeight: 600 }}>Memuat data direktori beasiswa...</div>
                   </td>
                 </tr>
               ) : filteredList.length === 0 ? (
                 <tr>
-                  <td colSpan={session ? 8 : 7} style={{ textAlign: 'center', padding: '3.5rem 1.5rem' }}>
+                  <td colSpan={session ? 7 : 6} style={{ textAlign: 'center', padding: '3.5rem 1.5rem' }}>
                     <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#f1f5f9', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem' }}>
                       <GraduationCap size={24} />
                     </div>
@@ -489,30 +490,25 @@ export default function BeasiswaPage() {
                             fontSize: '0.8rem',
                             fontWeight: 700,
                             backgroundColor:
-                              item.jenisBeasiswa?.includes('BI') ? '#ecfdf5' :
-                              item.jenisBeasiswa?.includes('KIP') ? '#eff6ff' :
-                              item.jenisBeasiswa?.includes('Prestasi') ? '#fef3c7' : '#f8fafc',
-                            color:
-                              item.jenisBeasiswa?.includes('BI') ? '#059669' :
-                              item.jenisBeasiswa?.includes('KIP') ? '#1d4ed8' :
-                              item.jenisBeasiswa?.includes('Prestasi') ? '#b45309' : 'var(--text-main)',
-                            border: '1px solid var(--border-subtle)'
-                          }}
-                        >
-                          {item.jenisBeasiswa}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: 'center' }}>
-                        <span style={{ fontWeight: 700, color: 'var(--usu-green-dark)', fontSize: '0.85rem' }}>
-                          {item.periodeTahun || '-'}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: 'center' }}>
-                        <span style={{ fontWeight: 700, color: item.ipk ? '#059669' : 'var(--text-light)', fontSize: '0.85rem' }}>
-                          {item.ipk || '-'}
-                        </span>
-                      </td>
-                      {session && (
+                               item.jenisBeasiswa?.includes('BI') ? '#ecfdf5' :
+                               item.jenisBeasiswa?.includes('KIP') ? '#eff6ff' :
+                               item.jenisBeasiswa?.includes('Prestasi') ? '#fef3c7' : '#f8fafc',
+                             color:
+                               item.jenisBeasiswa?.includes('BI') ? '#059669' :
+                               item.jenisBeasiswa?.includes('KIP') ? '#1d4ed8' :
+                               item.jenisBeasiswa?.includes('Prestasi') ? '#b45309' : 'var(--text-main)',
+                             border: '1px solid var(--border-subtle)'
+                           }}
+                         >
+                           {item.jenisBeasiswa}
+                         </span>
+                       </td>
+                       <td style={{ textAlign: 'center' }}>
+                         <span style={{ fontWeight: 700, color: 'var(--usu-green-dark)', fontSize: '0.85rem' }}>
+                           {item.periodeTahun || '-'}
+                         </span>
+                       </td>
+                       {session && (
                         <td style={{ textAlign: 'right' }}>
                           <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
                             <button
@@ -596,7 +592,7 @@ export default function BeasiswaPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '540px' }}>
             <div className="modal-header">
               <div>
-                <h3 style={{ fontSize: '1.25rem', color: 'var(--usu-green-dark)' }}>Detail Penerima Beasiswa</h3>
+                <h3 style={{ fontSize: '1.25rem', color: 'var(--usu-green-dark)' }}>Detail Penerima Beasiswa<UsuMotion variant="plusx-sec2" /></h3>
                 <span style={{ fontSize: '0.775rem', color: 'var(--text-light)' }}>ID: {selectedDetail.id}</span>
               </div>
               <button onClick={() => setSelectedDetail(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-light)', padding: '4px' }}>
@@ -604,7 +600,7 @@ export default function BeasiswaPage() {
               </button>
             </div>
 
-            <div className="modal-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', fontSize: '0.9rem' }}>
+            <div className="modal-body usu-inline-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', fontSize: '0.9rem' }}>
               <div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.2rem' }}>Nama Mahasiswa</div>
                 <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-main)' }}>{selectedDetail.namaMahasiswa}</div>
@@ -626,10 +622,6 @@ export default function BeasiswaPage() {
               <div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.2rem' }}>Periode Tahun</div>
                 <div style={{ fontWeight: 700 }}>{selectedDetail.periodeTahun || '-'}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.2rem' }}>Indeks Prestasi Kumulatif (IPK)</div>
-                <div style={{ fontWeight: 700, color: '#059669' }}>{selectedDetail.ipk || '-'}</div>
               </div>
             </div>
 

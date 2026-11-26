@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle } from 'lucide-react';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function ConfirmModal({ isOpen, title, message, onConfirm, onCancel, confirmText = "Hapus Data", isLoading = false }) {
   if (!isOpen) return null;
@@ -25,7 +26,7 @@ export default function ConfirmModal({ isOpen, title, message, onConfirm, onCanc
             <AlertTriangle size={28} />
           </div>
 
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>{title || 'Konfirmasi Tindakan'}</h3>
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>{title || 'Konfirmasi Tindakan'}<UsuMotion variant="plusx-sec2" /></h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
             {message || 'Apakah Anda yakin ingin melanjutkan tindakan ini? Data yang dihapus tidak dapat dipulihkan.'}
           </p>

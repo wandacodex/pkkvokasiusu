@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Save, Check, Lock, Building2, User, Calendar, Award } from 'lucide-react';
 import { PRODI_LIST } from '@/src/lib/mockData';
 import { KEGIATAN_CATEGORIES, OFFICIAL_SOURCES } from '@/src/lib/kegiatanData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function ModalForm({
   isOpen,
@@ -176,7 +177,7 @@ export default function ModalForm({
       <div className="modal-container" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <h3 className="modal-title">{getTitle()}</h3>
+            <h3 className="modal-title">{getTitle()}<UsuMotion variant="stripe-pri" /></h3>
             {lockedProdi && type !== 'kegiatan' && type !== 'user' && (
               <span
                 style={{

@@ -1,0 +1,31 @@
+{
+  "menu-open": [
+    {"target":"[data-stroke=\"top\"]","duration":290,"frames":[{"transform":"translate(-50%, calc(-50% + -5px)) rotate(0deg) scaleX(1)"},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.88)","opacity":1,"offset":0.4},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(49deg) scaleX(1)","opacity":1,"offset":0.77},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(45deg) scaleX(1)"}]},
+    {"target":"[data-stroke=\"middle\"]","duration":180,"frames":[{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.8)","opacity":1},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.32)","opacity":0.5,"offset":0.48},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.05)","opacity":0}]},
+    {"target":"[data-stroke=\"bottom\"]","duration":305,"frames":[{"transform":"translate(-50%, calc(-50% + 5px)) rotate(0deg) scaleX(1)"},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.88)","opacity":1,"offset":0.38},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(-49deg) scaleX(1)","opacity":1,"offset":0.78},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(-45deg) scaleX(1)"}]}
+  ],
+  "menu-close": [
+    {"target":"[data-stroke=\"top\"]","duration":255,"frames":[{"transform":"translate(-50%, calc(-50% + 0px)) rotate(45deg) scaleX(1)"},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.88)","opacity":1,"offset":0.52},{"transform":"translate(-50%, calc(-50% + -5px)) rotate(0deg) scaleX(1)"}]},
+    {"target":"[data-stroke=\"middle\"]","duration":205,"delay":75,"frames":[{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.05)","opacity":0},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.43)","opacity":0.6,"offset":0.63},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.8)","opacity":1}]},
+    {"target":"[data-stroke=\"bottom\"]","duration":270,"frames":[{"transform":"translate(-50%, calc(-50% + 0px)) rotate(-45deg) scaleX(1)"},{"transform":"translate(-50%, calc(-50% + 0px)) rotate(0deg) scaleX(0.88)","opacity":1,"offset":0.47},{"transform":"translate(-50%, calc(-50% + 5px)) rotate(0deg) scaleX(1)"}]}
+  ],
+  "mobile-panel": [
+    {"duration":275,"frames":[{"transform":"translateY(-9px)","opacity":0},{"transform":"translateY(1px)","opacity":1,"offset":0.8},{"transform":"translateY(0)","opacity":1}]},
+    {"target":"[data-menu-items]","duration":355,"delay":35,"frames":[{"transform":"translateY(-8px)","opacity":0},{"transform":"translateY(0)","opacity":1}]}
+  ],
+  "mobile-section": [
+    {"duration":250,"frames":[{"transform":"translateX(-8px)","opacity":0.1},{"transform":"translateX(1px)","opacity":1,"offset":0.8},{"transform":"translateX(0)","opacity":1}]}
+  ],
+  "pendidikan": [
+    {"duration":250,"frames":[{"transform":"translateY(-7px) scaleY(.96)","opacity":0},{"transform":"translateY(0) scaleY(1)","opacity":1}]},
+    {"target":"[data-menu-items]","duration":285,"delay":35,"frames":[{"transform":"translateY(6px)","opacity":0},{"transform":"translateY(0)","opacity":1}]}
+  ],
+  "kemahasiswaan": [
+    {"duration":285,"frames":[{"transform":"translateY(-6px) scale(.97)","opacity":0},{"transform":"translateY(1px) scale(1.005)","opacity":1,"offset":0.75},{"transform":"translateY(0) scale(1)","opacity":1}]},
+    {"target":"[data-menu-items]","duration":305,"delay":45,"frames":[{"transform":"translateY(7px)","opacity":0},{"transform":"translateY(0)","opacity":1}]}
+  ],
+  "kealumnian": [
+    {"duration":250,"frames":[{"transform":"translate(-7px, -3px)","opacity":0},{"transform":"translate(0, 0)","opacity":1}]},
+    {"target":"[data-menu-items]","duration":305,"delay":30,"frames":[{"transform":"translateX(8px)","opacity":0},{"transform":"translateX(0)","opacity":1}]}
+  ]
+}

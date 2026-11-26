@@ -13,8 +13,10 @@ import {
   Sparkles,
   ShieldCheck,
   Calendar,
-  PlayCircle
+  PlayCircle,
+  Users
 } from 'lucide-react';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function Footer() {
   const d3Prodi = [
@@ -59,6 +61,7 @@ export default function Footer() {
               <Sparkles size={16} style={{ color: 'var(--usu-accent)' }} />
               <h3 style={{ color: '#ffffff', fontSize: '1.15rem', fontWeight: 700, margin: 0 }}>
                 Pendidikan, Kemahasiswaan, dan Kealumnian (PKK)
+                <UsuMotion variant="flower-ora" />
               </h3>
             </div>
             <p style={{ color: '#e0ebe4', fontSize: '0.85rem', margin: 0 }}>
@@ -100,7 +103,7 @@ export default function Footer() {
         <div style={{ position: 'absolute', right: '-20px', bottom: '20px', pointerEvents: 'none', opacity: 0.04, zIndex: 1 }}>
           <img src="/ornament/circular-tra.svg" alt="" style={{ width: '260px', height: '260px' }} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2.5rem', alignItems: 'start', position: 'relative', zIndex: 2 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2.5rem', alignItems: 'start', position: 'relative', zIndex: 2 }}>
           
           {/* Kolom 1: Profil & Informasi Kontak */}
           <div>
@@ -129,6 +132,7 @@ export default function Footer() {
                 </div>
                 <h4 style={{ color: '#ffffff', fontSize: '1.15rem', fontWeight: 700, margin: 0 }}>
                   FAKULTAS VOKASI
+                  <UsuMotion variant="circle-pri" />
                 </h4>
               </div>
             </div>
@@ -155,6 +159,7 @@ export default function Footer() {
           <div>
             <h4 style={{ color: 'var(--usu-gold)', fontSize: '0.95rem', fontWeight: 800, marginBottom: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               Layanan Kemahasiswaan
+              <UsuMotion variant="plusx-sec2" />
             </h4>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.875rem', padding: 0, margin: 0 }}>
               <li>
@@ -199,6 +204,12 @@ export default function Footer() {
                   <span>Tutorial Layanan PKK</span>
                 </Link>
               </li>
+              <li>
+                <Link href="/struktur-organisasi" style={{ color: 'rgba(255, 255, 255, 0.82)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', transition: 'color 0.2s' }} className="footer-link">
+                  <Users size={15} style={{ color: 'var(--usu-gold)', flexShrink: 0 }} />
+                  <span>Struktur Organisasi PKK</span>
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -206,6 +217,7 @@ export default function Footer() {
           <div>
             <h4 style={{ color: 'var(--usu-gold)', fontSize: '0.95rem', fontWeight: 800, marginBottom: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               Portal Ekosistem USU
+              <UsuMotion variant="stripe-pri" />
             </h4>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.875rem', padding: 0, margin: 0 }}>
               <li>
@@ -249,6 +261,7 @@ export default function Footer() {
               <BookOpen size={18} style={{ color: 'var(--usu-gold)' }} />
               <h4 style={{ color: '#ffffff', fontSize: '1.1rem', fontWeight: 800, margin: 0, letterSpacing: '0.02em', fontFamily: 'Outfit, sans-serif' }}>
                 Program Studi Fakultas Vokasi USU
+                <UsuMotion variant="pixel-sec2" />
               </h4>
             </div>
             <span
@@ -266,7 +279,7 @@ export default function Footer() {
             </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem' }}>
             
             {/* Sub-panel D3: Program Diploma Tiga (14 Prodi) */}
             <div
@@ -284,7 +297,7 @@ export default function Footer() {
                 <span style={{ fontSize: '0.75rem', color: '#e0ebe4', opacity: 0.8 }}>14 Program Studi</span>
               </div>
 
-              <ul style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.55rem 1rem', fontSize: '0.8rem', color: '#e0ebe4', padding: 0, margin: 0 }}>
+              <ul style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 140px), 1fr))', gap: '0.55rem 1rem', fontSize: '0.8rem', color: '#e0ebe4', padding: 0, margin: 0 }}>
                 {d3Prodi.map((prodi, idx) => (
                   <li key={idx} style={{ lineHeight: 1.35, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                     <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'var(--usu-accent)', flexShrink: 0 }} />
@@ -310,7 +323,7 @@ export default function Footer() {
                 <span style={{ fontSize: '0.75rem', color: '#e0ebe4', opacity: 0.8 }}>7 Program Studi</span>
               </div>
 
-              <ul style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '0.65rem 1rem', fontSize: '0.8rem', color: '#e0ebe4', padding: 0, margin: 0 }}>
+              <ul style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 160px), 1fr))', gap: '0.65rem 1rem', fontSize: '0.8rem', color: '#e0ebe4', padding: 0, margin: 0 }}>
                 {d4Prodi.map((prodi, idx) => (
                   <li key={idx} style={{ lineHeight: 1.35, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                     <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'var(--usu-accent)', flexShrink: 0 }} />

@@ -43,6 +43,7 @@ const SuratGeneratorModal = dynamic(() => import('@/src/components/SuratGenerato
   ssr: false,
 });
 import { downloadSampleTemplate, exportDataToExcel } from '@/src/lib/excelHelper';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function KelolaDataPage() {
   const { data: session, status } = useSession();
@@ -270,7 +271,10 @@ export default function KelolaDataPage() {
     return (
       <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', color: 'var(--usu-green)' }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>Memeriksa Sesi Login...</div>
+          <div role="status" style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+            Memeriksa Sesi Login...
+            <UsuMotion variant="pixel-sec2" size="small" />
+          </div>
           <p style={{ color: 'var(--text-light)', fontSize: '0.9rem' }}>Menghubungkan ke NextAuth Provider</p>
         </div>
       </div>
@@ -314,6 +318,7 @@ export default function KelolaDataPage() {
           </span>
           <h2 style={{ fontSize: '1.6rem', color: 'var(--usu-green-dark)', marginBottom: '0.5rem' }}>
             Otentikasi Pengelola Diperlukan
+            <UsuMotion variant="plusx-sec2" />
           </h2>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '1.75rem' }}>
             Halaman Panel Manajemen Data ditujukan khusus untuk Pegawai Program Studi dan Administrator Fakultas Vokasi USU.
@@ -379,6 +384,7 @@ export default function KelolaDataPage() {
 
           <h2 style={{ fontSize: '1.5rem', color: 'var(--usu-brand-deep)', marginBottom: '0.5rem', fontWeight: 800 }}>
             Akses Panel Internal Ditolak
+            <UsuMotion variant="circle-pri" />
           </h2>
 
           <p style={{ fontSize: '0.875rem', color: 'var(--text-light)', lineHeight: 1.6, marginBottom: '1.75rem' }}>
@@ -551,6 +557,7 @@ export default function KelolaDataPage() {
 
               <h1 style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.35rem)', color: '#ffffff', fontWeight: 800, marginBottom: '0.45rem', letterSpacing: '-0.02em' }}>
                 Panel Manajemen Data Kemahasiswaan
+                <UsuMotion variant="pixel-sec2" size="hero" />
               </h1>
               <p style={{ fontSize: '0.95rem', color: 'rgba(255, 255, 255, 0.88)', maxWidth: '680px', lineHeight: 1.6 }}>
                 {isPegawai
@@ -624,7 +631,7 @@ export default function KelolaDataPage() {
           </div>
         )}
 
-        <div className="tabs-container" style={{ overflowX: 'auto', whiteSpace: 'nowrap' }}>
+        <div className="tabs-container usu-module-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap' }}>
           <button
             className={`tab-btn ${activeTab === 'beasiswa' ? 'active' : ''}`}
             onClick={() => { setActiveTab('beasiswa'); setSearchQuery(''); setPage(1); }}
@@ -666,7 +673,7 @@ export default function KelolaDataPage() {
         </div>
 
         {/* Actions & Filters Console */}
-        <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
+        <div className="card usu-filter-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem', paddingBottom: '1.25rem', borderBottom: '1px solid var(--border-subtle)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
               <span className="badge badge-green" style={{ fontSize: '0.85rem', padding: '0.35rem 0.75rem' }}>
@@ -757,7 +764,7 @@ export default function KelolaDataPage() {
 
           {/* Module-Specific Search & Filter Toolbar */}
           {activeTab === 'beasiswa' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.85rem', alignItems: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '0.85rem', alignItems: 'center' }}>
               <div style={{ position: 'relative' }}>
                 <input
                   type="text"
@@ -830,7 +837,7 @@ export default function KelolaDataPage() {
           )}
 
           {activeTab === 'prestasi' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.85rem', alignItems: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '0.85rem', alignItems: 'center' }}>
               <div style={{ position: 'relative' }}>
                 <input
                   type="text"
@@ -903,7 +910,7 @@ export default function KelolaDataPage() {
           )}
 
           {activeTab === 'tracer' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem', alignItems: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '0.85rem', alignItems: 'center' }}>
               <div style={{ position: 'relative' }}>
                 <input
                   type="text"
@@ -964,7 +971,7 @@ export default function KelolaDataPage() {
           )}
 
           {activeTab === 'kegiatan' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem', alignItems: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '0.85rem', alignItems: 'center' }}>
               <div style={{ position: 'relative' }}>
                 <input
                   type="text"
@@ -1025,7 +1032,7 @@ export default function KelolaDataPage() {
           )}
 
           {activeTab === 'users' && isAdmin && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem', alignItems: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '0.85rem', alignItems: 'center' }}>
               <div style={{ position: 'relative' }}>
                 <input
                   type="text"
@@ -1077,6 +1084,7 @@ export default function KelolaDataPage() {
               ) : (
                 <span>(total data)</span>
               )}
+              <UsuMotion variant="stripe-pri" size="small" />
             </div>
             {isFilterActive && (
               <span style={{ color: '#b45309', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -1096,7 +1104,7 @@ export default function KelolaDataPage() {
           <div>
             {/* === TAB 1: BEASISWA CRUD === */}
             {activeTab === 'beasiswa' && (
-              <div className="table-wrapper">
+              <div role="region" aria-label="Kelola data beasiswa" tabIndex={0} className="table-wrapper">
                 <table className="custom-table">
                   <thead>
                     <tr>
@@ -1161,7 +1169,7 @@ export default function KelolaDataPage() {
 
             {/* === TAB 2: PRESTASI CRUD === */}
             {activeTab === 'prestasi' && (
-              <div className="table-wrapper">
+              <div role="region" aria-label="Kelola data prestasi" tabIndex={0} className="table-wrapper">
                 <table className="custom-table">
                   <thead>
                     <tr>
@@ -1229,7 +1237,7 @@ export default function KelolaDataPage() {
 
             {/* === TAB 3: TRACER CRUD === */}
             {activeTab === 'tracer' && (
-              <div className="table-wrapper">
+              <div role="region" aria-label="Kelola data alumni" tabIndex={0} className="table-wrapper">
                 <table className="custom-table">
                   <thead>
                     <tr>
@@ -1316,7 +1324,7 @@ export default function KelolaDataPage() {
 
             {/* === TAB 4: KEGIATAN KEMAHASISWAAN CRUD === */}
             {activeTab === 'kegiatan' && (
-              <div className="table-wrapper">
+              <div role="region" aria-label="Kelola data kegiatan" tabIndex={0} className="table-wrapper">
                 <table className="custom-table">
                   <thead>
                     <tr>
@@ -1413,7 +1421,7 @@ export default function KelolaDataPage() {
 
             {/* === TAB 5: USERS & RBAC MANAGEMENT (ADMIN ONLY) === */}
             {activeTab === 'users' && isAdmin && (
-              <div className="table-wrapper">
+              <div role="region" aria-label="Kelola pengguna dan hak akses" tabIndex={0} className="table-wrapper">
                 <table className="custom-table">
                   <thead>
                     <tr>

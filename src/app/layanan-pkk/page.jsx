@@ -21,6 +21,7 @@ import {
   Filter
 } from 'lucide-react';
 import { INITIAL_TUTORIAL, TUTORIAL_CATEGORIES } from '@/src/lib/tutorialData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 // Custom SVG Icons for authentic YouTube & Google Drive branding
 function YouTubeBrandIcon({ size = 18 }) {
@@ -116,6 +117,7 @@ export default function LayananPkkPage() {
 
             <h1 style={{ fontSize: 'clamp(2rem, 3.8vw, 2.75rem)', color: '#ffffff', fontWeight: 800, lineHeight: 1.25, marginBottom: '0.85rem' }}>
               Tutorial Layanan PKK Fakultas Vokasi USU
+              <UsuMotion variant="burger-sec" size="hero" />
             </h1>
 
             <p style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.65, margin: 0 }}>
@@ -128,7 +130,7 @@ export default function LayananPkkPage() {
       {/* 2. STATS & QUICK FILTER BAR */}
       <div className="container" style={{ marginTop: '-1.85rem', position: 'relative', zIndex: 20 }}>
         <div
-          className="card"
+          className="card usu-filter-panel"
           style={{
             padding: '1.25rem 1.5rem',
             borderRadius: '16px',
@@ -143,7 +145,7 @@ export default function LayananPkkPage() {
           }}
         >
           {/* Media Type Toggles */}
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="usu-control-row" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-light)', marginRight: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Format Media:
             </span>
@@ -215,7 +217,7 @@ export default function LayananPkkPage() {
           {/* Quick Counter Badge */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: 'var(--text-light)' }}>
             <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-            <span>Menampilkan <strong>{filteredTutorials.length}</strong> panduan resmi</span>
+            <span>Menampilkan <strong>{filteredTutorials.length}<UsuMotion variant="flower-sec2" size="small" /></strong> panduan resmi<UsuMotion variant="flower-sec2" size="small" /></span>
           </div>
         </div>
       </div>
@@ -357,7 +359,7 @@ export default function LayananPkkPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
               gap: '1.75rem',
             }}
           >
@@ -655,7 +657,7 @@ export default function LayananPkkPage() {
         )}
 
         {/* 5. HELPFUL INFO BANNER (Loket PKK) */}
-        <div
+        <div className="usu-filter-panel"
           style={{
             marginTop: '3.5rem',
             padding: '2rem 2.25rem',
@@ -690,6 +692,7 @@ export default function LayananPkkPage() {
             <div>
               <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--usu-green-dark)', margin: '0 0 0.35rem 0' }}>
                 Butuh Bantuan atau Panduan Lainnya?
+                <UsuMotion variant="flower-tra" />
               </h4>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-light)', margin: 0, lineHeight: 1.55 }}>
                 Jika mengalami kendala teknis saat mengakses layanan akademik, tracer study, atau beasiswa, silakan kunjungi <strong>Loket Pelayanan Terpadu PKK Fakultas Vokasi USU</strong> di Gedung Bioteknologi Lt. 1 atau hubungi email resmi <strong>vokasi@usu.ac.id</strong>.

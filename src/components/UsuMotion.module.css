@@ -1,0 +1,49 @@
+.motif {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  inline-size: 1.6em;
+  block-size: 1.6em;
+  max-inline-size: 3rem;
+  max-block-size: 3rem;
+  margin-inline: 0.28em 0.06em;
+  vertical-align: -0.36em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.motif[data-size='hero'] {
+  inline-size: clamp(1.75rem, 6vw, 3.8rem);
+  block-size: clamp(1.75rem, 6vw, 3.8rem);
+  max-inline-size: none;
+  max-block-size: none;
+}
+
+.motif[data-size='badge'] {
+  inline-size: 1.65rem;
+  block-size: 1.65rem;
+  margin-inline: 0.15rem 0;
+  vertical-align: middle;
+}
+
+.motif[data-size='small'] {
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  vertical-align: middle;
+}
+
+.motif[data-size='nav'] {
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  margin: 0;
+}
+
+.motif img {
+  position: absolute;
+  inset: 8%;
+  display: block;
+  inline-size: 84%;
+  block-size: 84%;
+  object-fit: contain;
+  max-inline-size: none;
+}

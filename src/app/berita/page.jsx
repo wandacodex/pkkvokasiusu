@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Eye
 } from 'lucide-react';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function BeritaPage() {
   const [site, setSite] = useState('FV'); // 'FV' (Vokasi) | 'USU' (Pusat)
@@ -161,6 +162,7 @@ export default function BeritaPage() {
               }}
             >
               Warta & Berita Resmi
+              <UsuMotion variant="stripe-pri" size="hero" />
             </h1>
             <p style={{ color: '#e0ebe4', fontSize: '1rem', lineHeight: 1.6, margin: 0 }}>
               Kumpulan informasi, warta prestasi, kegiatan tridharma, serta agenda penting di lingkungan Fakultas Vokasi dan Universitas Sumatera Utara.
@@ -181,7 +183,7 @@ export default function BeritaPage() {
           }}
         >
           {/* Controls: Site Switcher + Search Bar */}
-          <div
+          <div className="usu-control-row"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
@@ -251,7 +253,7 @@ export default function BeritaPage() {
             </div>
 
             {/* Search Input */}
-            <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '0.5rem', width: '100%', maxWidth: '340px' }}>
+            <form className="usu-search-form" onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '0.5rem', width: '100%', maxWidth: '340px' }}>
               <div style={{ position: 'relative', flex: 1 }}>
                 <input
                   type="text"
@@ -300,9 +302,10 @@ export default function BeritaPage() {
           </div>
 
           {/* Status Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', fontSize: '0.85rem', color: '#64748b' }}>
+          <div className="usu-result-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', fontSize: '0.85rem', color: '#64748b' }}>
             <div>
               Menampilkan {newsList.length} dari total <strong>{total}</strong> warta berita (Halaman {page} dari {totalPages})
+              <UsuMotion variant="pixel-sec2" size="small" />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#16a34a', display: 'inline-block' }} />
@@ -359,7 +362,7 @@ export default function BeritaPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
                 gap: '1.75rem',
                 marginBottom: '2.5rem',
               }}
@@ -708,6 +711,7 @@ export default function BeritaPage() {
                 }}
               >
                 {activeArticle.title}
+                <UsuMotion variant="flower-ora" size="hero" />
               </h1>
 
               {/* Author & Unit */}

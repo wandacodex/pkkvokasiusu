@@ -23,6 +23,7 @@ import {
   PRODI_OPTIONS,
   getTodayDateIndo
 } from '@/src/lib/suratGenerator';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function SuratGeneratorModal({ isOpen, onClose, initialTemplateId = null }) {
   const [selectedTemplateId, setSelectedTemplateId] = useState(initialTemplateId || TEMPLATES_CONFIG[0].id);
@@ -285,6 +286,7 @@ export default function SuratGeneratorModal({ isOpen, onClose, initialTemplateId
             <div>
               <h2 id="generator-modal-title" style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                 Generator Surat Otomatis (.docx)
+                <UsuMotion variant="flower-sec2" />
               </h2>
               <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
                 Fakultas Vokasi Universitas Sumatera Utara • Template Dokumen Resmi

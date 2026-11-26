@@ -1,0 +1,19 @@
+{
+  "asset": "stripe-pri",
+  "duration": 980,
+  "frames": [
+    {
+      "transform": "skewX(-24deg) scaleX(.12)",
+      "opacity": 0
+    },
+    {
+      "transform": "skewX(7deg) scaleX(1.09)",
+      "opacity": 1,
+      "offset": 0.76
+    },
+    {
+      "transform": "none",
+      "opacity": 1
+    }
+  ]
+}

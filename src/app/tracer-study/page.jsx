@@ -9,11 +9,9 @@ import {
   GraduationCap,
   Search,
   ExternalLink,
-  ShieldCheck,
   Users,
   LineChart as LineChartIcon,
   Layers,
-  Lock,
   ArrowUpRight,
   Activity,
   SlidersHorizontal,
@@ -36,6 +34,7 @@ import {
   REKAP_WISUDAWAN_PRODI,
   YEARLY_WISUDAWAN_DATA
 } from '@/src/lib/alumniData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 // Helper to make buttery-smooth curved line path in SVG
 function makeSmoothPath(points) {
@@ -422,6 +421,7 @@ export default function TracerStudyPage() {
               }}
             >
               Diagram Garis Rekapitulasi Tracer Study Lulusan 2025
+              <UsuMotion variant="circle-pri" size="hero" />
             </h1>
             <p style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.85)', lineHeight: 1.65 }}>
               Visualisasi resmi kurva tren penelusuran lulusan dan sebaran status karir alumni Fakultas Vokasi USU
@@ -459,6 +459,7 @@ export default function TracerStudyPage() {
             </div>
             <h2 style={{ fontSize: '1.35rem', color: 'var(--usu-green-dark)', fontWeight: 800, marginBottom: '0.4rem' }}>
               Partisipasi Instrumen Kuesioner Tracer Study
+              <UsuMotion variant="flower-ora" />
             </h2>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
               Pengisian kuesioner pelacakan alumni dilaksanakan terpadu melalui sistem satu pintu Universitas Sumatera Utara.
@@ -571,6 +572,7 @@ export default function TracerStudyPage() {
             </span>
             <h2 style={{ fontSize: '1.8rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0 }}>
               Ringkasan Capaian Tracer Study {tracerYear === '2025' ? 'Lulusan 2025 (Terbaru)' : `Lulusan ${tracerYear}`}
+              <UsuMotion variant="pixel-sec2" />
             </h2>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
               Akumulasi {totals.totalRespons} responden terlacak dari {totals.lulusan} lulusan tahun {tracerYear} pada seluruh 14 Program Studi Diploma III (D3).
@@ -587,7 +589,7 @@ export default function TracerStudyPage() {
         </div>
 
         {/* 5 KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
           {categoriesKpi.map((item) => {
             const IconComp = item.icon;
             return (
@@ -667,6 +669,7 @@ export default function TracerStudyPage() {
               </div>
               <h3 style={{ fontSize: '1.4rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0 }}>
                 Diagram Garis Sebaran Status Karir Antar Program Studi
+                <UsuMotion variant="stripe-pri" />
               </h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: '0.25rem 0 0' }}>
                 Visualisasi garis lengkung interaktif membandingkan status karir lulusan pada seluruh 14 Program Studi Vokasi.
@@ -1006,6 +1009,7 @@ export default function TracerStudyPage() {
               </div>
               <h3 style={{ fontSize: '1.35rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0 }}>
                 Diagram Garis Capaian Respon Rate (%) Tiap Program Studi ({tracerYear})
+                <UsuMotion variant="circle-pri" />
               </h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: '0.25rem 0 0' }}>
                 Kurva persentase tingkat partisipasi alumni menyelesaikan kuesioner pelacakan karir (Rata-rata Vokasi: {overallResponseRate}%).
@@ -1166,6 +1170,7 @@ export default function TracerStudyPage() {
               </div>
               <h3 style={{ fontSize: '1.35rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0 }}>
                 Tabel Hasil Survei Tracer Study Lulusan {tracerYear}
+                <UsuMotion variant="plusx-sec2" />
               </h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                 Rincian survei penelusuran lulusan tahun {tracerYear} pada seluruh 14 Program Studi Diploma III (D3).
@@ -1227,7 +1232,7 @@ export default function TracerStudyPage() {
             </div>
           </div>
 
-          <div className="table-wrapper">
+          <div role="region" aria-label="Hasil survei tracer study" tabIndex={0} className="table-wrapper">
             <table className="custom-table" style={{ fontSize: '0.875rem' }}>
               <thead>
                 {tableTab === 'status' ? (
@@ -1415,6 +1420,7 @@ export default function TracerStudyPage() {
               </div>
               <h3 style={{ fontSize: '1.35rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0 }}>
                 Perbandingan Capaian Tracer Study Antar Tahun (2022 – 2025)
+                <UsuMotion variant="flower-sec2" />
               </h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: '0.25rem 0 0' }}>
                 Perbandingan akumulasi respon dan distribusi status transisi karir seluruh lulusan Fakultas Vokasi dari 4 sheet berkas laporan.
@@ -1426,7 +1432,7 @@ export default function TracerStudyPage() {
             </span>
           </div>
 
-          <div className="table-wrapper">
+          <div role="region" aria-label="Perbandingan tracer study per tahun" tabIndex={0} className="table-wrapper">
             <table className="custom-table" style={{ fontSize: '0.875rem' }}>
               <thead>
                 <tr>
@@ -1568,6 +1574,7 @@ export default function TracerStudyPage() {
               </span>
               <h3 style={{ fontSize: '1.6rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0, fontFamily: 'Outfit, sans-serif' }}>
                 Data Jumlah Wisudawan & Alumni Fakultas Vokasi USU
+                <UsuMotion variant="flower-ora" />
               </h3>
               <p style={{ fontSize: '0.925rem', color: 'var(--text-muted)', marginTop: '0.35rem', maxWidth: '720px' }}>
                 Rekapitulasi resmi data kelulusan wisudawan jenjang Diploma Tiga (D3) dan Sarjana Terapan (D4) Fakultas Vokasi Universitas Sumatera Utara untuk Tahun Ajaran 2022/2023 s.d. 2025/2026.
@@ -1604,7 +1611,7 @@ export default function TracerStudyPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
               gap: '1rem',
               marginBottom: '2rem',
             }}
@@ -1787,7 +1794,7 @@ export default function TracerStudyPage() {
           </div>
 
           {/* Wisudawan Data Table */}
-          <div className="table-wrapper">
+          <div role="region" aria-label="Data wisudawan dan alumni" tabIndex={0} className="table-wrapper">
             <table className="custom-table" style={{ fontSize: '0.875rem' }}>
               <thead>
                 {alumniYear === 'semua' ? (
@@ -1936,71 +1943,6 @@ export default function TracerStudyPage() {
                 </tr>
               </tfoot>
             </table>
-          </div>
-        </div>
-
-        {/* PRIVACY & DATA GOVERNANCE CALLOUT */}
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '2px solid #3b82f6',
-            borderRadius: '16px',
-            padding: '1.75rem 2rem',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1.5rem',
-            boxShadow: '0 6px 20px rgba(59, 130, 246, 0.08)',
-          }}
-        >
-          <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start', maxWidth: '750px' }}>
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '12px',
-                backgroundColor: '#eff6ff',
-                color: '#2563eb',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Lock size={26} />
-            </div>
-            <div>
-              <h4 style={{ color: '#1e40af', fontSize: '1.1rem', fontWeight: 800, marginBottom: '0.35rem' }}>
-                Kerahasiaan Data Responden (Data Pribadi Bersifat Privat)
-              </h4>
-              <p style={{ color: '#1e3a8a', fontSize: '0.875rem', lineHeight: 1.6, margin: 0 }}>
-                Sesuai dengan <strong>Undang-Undang Perlindungan Data Pribadi (UU No. 27 Tahun 2022)</strong> dan etika penelitian,
-                seluruh data individual responden alumni (Nama Lengkap, NIM, Nomor Kontak, Detail Tempat Kerja, dan Riwayat Penghasilan)
-                <strong> bersifat rahasia/private</strong>. Halaman publik ini hanya mempublikasikan visualisasi diagram garis dan rekapitulasi data agregat.
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <Link
-              href="/login"
-              className="btn btn-outline"
-              style={{
-                borderColor: '#2563eb',
-                color: '#1d4ed8',
-                backgroundColor: '#eff6ff',
-                fontWeight: 700,
-                fontSize: '0.875rem',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.65rem 1.25rem',
-              }}
-            >
-              <ShieldCheck size={16} />
-              <span>Login Admin / Kelola Data</span>
-            </Link>
           </div>
         </div>
       </div>

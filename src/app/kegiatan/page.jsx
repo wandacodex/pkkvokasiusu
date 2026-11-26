@@ -23,6 +23,7 @@ import {
   Share2
 } from 'lucide-react';
 import Toast from '@/src/components/Toast';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function KegiatanPage() {
   const { data: session } = useSession();
@@ -145,6 +146,7 @@ export default function KegiatanPage() {
               </div>
               <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.6rem)', color: '#ffffff', fontWeight: 800, fontFamily: 'Outfit, sans-serif', marginBottom: '0.75rem' }}>
                 Kegiatan, Kompetisi & Agenda Mahasiswa
+                <UsuMotion variant="flower-ora" size="hero" />
               </h1>
               <p style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.85)', lineHeight: 1.6 }}>
                 Integrasi informasi autentik kegiatan, kompetisi kejuaraan, seleksi PKM, penawaran beasiswa, dan sosialisasi resmi yang disinkronkan langsung dari:
@@ -173,7 +175,7 @@ export default function KegiatanPage() {
 
       {/* KPI Stats Bar */}
       <div className="container" style={{ marginTop: '-1.75rem', position: 'relative', zIndex: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
           <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.25rem' }}>
             <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--usu-green-soft)', color: 'var(--usu-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Calendar size={24} />
@@ -219,7 +221,7 @@ export default function KegiatanPage() {
       {/* Filter and Tab Section */}
       <div className="container" style={{ marginTop: '2.5rem' }}>
         {/* Status Tab Filter (Aktif vs Arsip) */}
-        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem' }}>
+        <div className="usu-control-row" style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem' }}>
           <button
             type="button"
             onClick={() => setActiveTab('aktif')}
@@ -279,8 +281,8 @@ export default function KegiatanPage() {
         </div>
 
         {/* Filter Controls Card */}
-        <div className="card" style={{ padding: '1.25rem', marginBottom: '1.75rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', alignItems: 'center' }}>
+        <div className="card usu-filter-panel" style={{ padding: '1.25rem', marginBottom: '1.75rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '1rem', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
               <input
                 type="text"
@@ -386,7 +388,7 @@ export default function KegiatanPage() {
             </button>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '1.5rem' }}>
             {filteredList.map((item) => {
               const isArchived = item.status === 'Arsip' || item.isArchived;
 
@@ -574,9 +576,10 @@ export default function KegiatanPage() {
 
             <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand-deep)', marginBottom: '1rem', lineHeight: 1.4 }}>
               {selectedDetail.judul}
+              <UsuMotion variant="flower-sec2" />
             </h2>
 
-            <div style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '12px', marginBottom: '1.25rem', fontSize: '0.825rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
+            <div style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '12px', marginBottom: '1.25rem', fontSize: '0.825rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '0.75rem' }}>
               <div>
                 <span style={{ color: 'var(--text-light)' }}>Tanggal Pelaksanaan:</span>
                 <div style={{ fontWeight: 700, color: 'var(--usu-brand-deep)' }}>{selectedDetail.tanggalPelaksanaan}</div>

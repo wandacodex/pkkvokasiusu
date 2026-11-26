@@ -1,0 +1,19 @@
+{
+  "asset": "flower-tra",
+  "duration": 1250,
+  "frames": [
+    {
+      "transform": "rotate(100deg) scale(.14)",
+      "opacity": 0
+    },
+    {
+      "transform": "rotate(-12deg) scale(1.12)",
+      "opacity": 1,
+      "offset": 0.76
+    },
+    {
+      "transform": "none",
+      "opacity": 1
+    }
+  ]
+}

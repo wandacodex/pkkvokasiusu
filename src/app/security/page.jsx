@@ -24,6 +24,7 @@ import {
   ArrowRight,
   Sparkles
 } from 'lucide-react';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function SecurityCheckPage() {
   const [isScanning, setIsScanning] = useState(false);
@@ -197,6 +198,7 @@ export default function SecurityCheckPage() {
               }}
             >
               Security Check & Audit Kepatuhan Sistem
+              <UsuMotion variant="pixel-sec2" size="hero" />
             </h1>
             <p style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.85)', lineHeight: 1.65 }}>
               Laporan verifikasi dan uji kelayakan keamanan siber portal resmi Fakultas Vokasi Universitas Sumatera Utara.
@@ -251,6 +253,7 @@ export default function SecurityCheckPage() {
                 </div>
                 <h2 style={{ fontSize: '1.6rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0, fontFamily: 'Outfit, sans-serif' }}>
                   Peringkat Keamanan: Grade A+ (Skor 100/100)
+                  <UsuMotion variant="circle-pri" />
                 </h2>
                 <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: '0.35rem 0 0' }}>
                   7 dari 7 modul keamanan memenuhi standar baku UU Perlindungan Data Pribadi (UU No. 27 Tahun 2022) & ISO/IEC 27001.
@@ -314,7 +317,7 @@ export default function SecurityCheckPage() {
         </div>
 
         {/* 4 Fast Security Stats Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
           <div className="card" style={{ padding: '1.4rem', backgroundColor: '#ffffff', borderLeft: '4px solid #10b981' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#059669', marginBottom: '0.5rem' }}>
               <Database size={20} />
@@ -361,6 +364,7 @@ export default function SecurityCheckPage() {
               </span>
               <h3 style={{ fontSize: '1.4rem', color: 'var(--usu-green-dark)', fontWeight: 800, margin: 0 }}>
                 Rincian Diagnostik Audit Keamanan Real-time
+                <UsuMotion variant="plusx-sec2" />
               </h3>
             </div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-light)' }}>
@@ -490,6 +494,7 @@ export default function SecurityCheckPage() {
             </div>
             <h3 style={{ fontSize: '1.25rem', color: 'var(--usu-green-dark)', fontWeight: 800, marginBottom: '0.45rem' }}>
               Kepatuhan Standar Penjaminan Mutu & Perlindungan Data USU
+              <UsuMotion variant="stripe-pri" />
             </h3>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
               Sistem informasi PKK Fakultas Vokasi USU secara proaktif menerapkan prinsip <em>Privacy by Design</em>.

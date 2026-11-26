@@ -1,1035 +1,420 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import {
-  Home,
-  Building2,
-  BookOpen,
-  FileText,
-  Calendar,
-  ShieldCheck,
-  GraduationCap,
-  Award,
-  Briefcase,
-  Users,
-  Database,
-  Menu,
-  X,
-  LogIn,
-  LogOut,
-  ChevronRight,
-  ChevronDown,
-  User,
-  Sparkles,
-  Clock,
-  ExternalLink,
-  ArrowRight,
-  Newspaper,
-  PlayCircle
+  ArrowUpRight, Award, BookOpen, Briefcase, Building2, Calendar, ChevronDown,
+  Clock, Database, FileText, GraduationCap, LogIn, LogOut, Newspaper,
+  PlayCircle, ShieldCheck, Users
 } from 'lucide-react';
+import UsuMotion from './UsuMotion';
+import navigationMotion from './usu-navigation-motion.json';
+import styles from './Navbar.module.css';
 
-export default function Navbar() {
-  const pathname = usePathname();
-  const { data: session } = useSession();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const NAV_ITEMS = [
+  {
+    type: 'link',
+    name: 'Tentang PKK',
+    href: '/',
+    icon: Building2,
+  },
+  {
+    type: 'link',
+    name: 'Struktur Organisasi',
+    href: '/struktur-organisasi',
+    icon: Users,
+  },
+  {
+    type: 'dropdown',
+    id: 'pendidikan',
+    name: 'Pendidikan',
+    icon: BookOpen,
+    matchPrefixes: ['/surat', '/kalender-akademik', '/akreditasi'],
+    items: [
+      {
+        name: 'Surat Permohonan',
+        href: '/surat',
+        icon: FileText,
+        description: '19 template surat permohonan resmi format Word (.docx)',
+      },
+      {
+        name: 'Kalender Akademik',
+        href: '/kalender-akademik',
+        icon: Calendar,
+        description: 'Jadwal operasional, perkuliahan, dan agenda resmi USU',
+      },
+      {
+        name: 'Sertifikat Akreditasi',
+        href: '/akreditasi',
+        icon: ShieldCheck,
+        description: 'Status & salinan SK akreditasi resmi 21 prodi Vokasi',
+      },
+    ],
+  },
+  {
+    type: 'dropdown',
+    id: 'kemahasiswaan',
+    name: 'Kemahasiswaan',
+    icon: GraduationCap,
+    matchPrefixes: ['/beasiswa', '/prestasi', '/kegiatan', '/berita', '/ukm'],
+    items: [
+      {
+        name: 'Unit Kegiatan Mahasiswa (UKM)',
+        href: '/ukm',
+        icon: Users,
+        description: 'Direktori 13 UKM resmi Vokasi USU lintas 5 kluster minat & bakat',
+      },
+      {
+        name: 'Data Beasiswa',
+        href: '/beasiswa',
+        icon: GraduationCap,
+        description: 'Direktori & rekapitulasi data 3.645+ penerima beasiswa',
+      },
+      {
+        name: 'Data Prestasi',
+        href: '/prestasi',
+        icon: Award,
+        description: 'Koleksi torehan prestasi mahasiswa terverifikasi',
+      },
+      {
+        name: 'Kegiatan & Jadwal',
+        href: '/kegiatan',
+        icon: Calendar,
+        description: 'Kompetisi, PKM & agenda resmi DIRPP, Ditmawa, DitPLM',
+      },
+      {
+        name: 'Warta & Berita Vokasi',
+        href: '/berita',
+        icon: Newspaper,
+        description: 'Berita resmi Fakultas Vokasi (480+) & USU Pusat (2.139+)',
+      },
+      {
+        name: 'Tutorial Layanan PKK',
+        href: '/layanan-pkk',
+        icon: PlayCircle,
+        description: 'Pusat panduan resmi tracer study, eduroam, kelas & karya akhir USU',
+      },
+    ],
+  },
+  {
+    type: 'dropdown',
+    id: 'kealumnian',
+    name: 'Kealumnian',
+    icon: Briefcase,
+    matchPrefixes: ['/tracer-study', '/alumni'],
+    items: [
+      {
+        name: 'Tracer Study',
+        href: '/tracer-study',
+        icon: Briefcase,
+        description: 'Visualisasi grafik status transisi karir lulusan vokasi',
+      },
+      {
+        name: 'Jumlah Alumni',
+        href: '/tracer-study#jumlah-alumni',
+        icon: Users,
+        description: 'Data resmi 3.017 wisudawan & alumni per prodi (2022-2026)',
+      },
+    ],
+  },
+  {
+    type: 'link',
+    name: 'Layanan PKK',
+    href: '/layanan-pkk',
+    icon: PlayCircle,
+  },
+];
 
-  // Desktop dropdown state
-  const [openDropdown, setOpenDropdown] = useState(null);
-  const dropdownTimeoutRef = useRef(null);
-  const navContainerRef = useRef(null);
+const EXTERNAL_LINKS = [
+  { name: 'Fakultas Vokasi', href: 'https://vokasi.usu.ac.id' },
+  { name: 'SIA USU', href: 'https://sia.usu.ac.id' },
+  { name: 'Satu Data', href: 'https://satudata.usu.ac.id' }
+];
 
-  // Mobile accordion state
-  const [mobileExpanded, setMobileExpanded] = useState({
-    pendidikan: false,
-    kemahasiswaan: false,
-    kealumnian: false,
-  });
+function sectionIsActive(item, pathname) {
+  if (item.href === '/layanan-pkk' && pathname === '/tutorial') return true;
+  if (item.type === 'link') return pathname === item.href;
+  return item.matchPrefixes.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
 
-  // Navigation Items with Categories & Sub-Categories
-  const navItems = [
-    {
-      type: 'link',
-      name: 'Tentang PKK',
-      href: '/',
-      icon: Building2,
-      exactMatch: true,
-    },
-    {
-      type: 'dropdown',
-      id: 'pendidikan',
-      name: 'Pendidikan',
-      icon: BookOpen,
-      matchPrefixes: ['/surat', '/kalender-akademik', '/akreditasi'],
-      items: [
-        {
-          name: 'Surat Permohonan',
-          href: '/surat',
-          icon: FileText,
-          description: '19 template surat permohonan resmi format Word (.docx)',
-        },
-        {
-          name: 'Kalender Akademik',
-          href: '/kalender-akademik',
-          icon: Calendar,
-          description: 'Jadwal operasional, perkuliahan, dan agenda resmi USU',
-        },
-        {
-          name: 'Sertifikat Akreditasi',
-          href: '/akreditasi',
-          icon: ShieldCheck,
-          description: 'Status & salinan SK akreditasi resmi 21 prodi Vokasi',
-        },
-      ],
-    },
-    {
-      type: 'dropdown',
-      id: 'kemahasiswaan',
-      name: 'Kemahasiswaan',
-      icon: GraduationCap,
-      matchPrefixes: ['/beasiswa', '/prestasi', '/kegiatan', '/berita', '/ukm'],
-      items: [
-        {
-          name: 'Unit Kegiatan Mahasiswa (UKM)',
-          href: '/ukm',
-          icon: Users,
-          description: 'Direktori 13 UKM resmi Vokasi USU lintas 5 kluster minat & bakat',
-        },
-        {
-          name: 'Data Beasiswa',
-          href: '/beasiswa',
-          icon: GraduationCap,
-          description: 'Direktori & rekapitulasi data 3.645+ penerima beasiswa',
-        },
-        {
-          name: 'Data Prestasi',
-          href: '/prestasi',
-          icon: Award,
-          description: 'Koleksi torehan prestasi mahasiswa terverifikasi',
-        },
-        {
-          name: 'Kegiatan & Jadwal',
-          href: '/kegiatan',
-          icon: Calendar,
-          description: 'Kompetisi, PKM & agenda resmi DIRPP, Ditmawa, DitPLM',
-        },
-        {
-          name: 'Warta & Berita Vokasi',
-          href: '/berita',
-          icon: Newspaper,
-          description: 'Berita resmi Fakultas Vokasi (480+) & USU Pusat (2.139+)',
-        },
-        {
-          name: 'Tutorial Layanan PKK',
-          href: '/layanan-pkk',
-          icon: PlayCircle,
-          description: 'Pusat panduan resmi tracer study, eduroam, kelas & karya akhir USU',
-        },
-      ],
-    },
-    {
-      type: 'dropdown',
-      id: 'kealumnian',
-      name: 'Kealumnian',
-      icon: Briefcase,
-      matchPrefixes: ['/tracer-study', '/alumni'],
-      items: [
-        {
-          name: 'Tracer Study',
-          href: '/tracer-study',
-          icon: Briefcase,
-          description: 'Visualisasi grafik status transisi karir lulusan vokasi',
-        },
-        {
-          name: 'Jumlah Alumni',
-          href: '/tracer-study#jumlah-alumni',
-          icon: Users,
-          description: 'Data resmi 3.017 wisudawan & alumni per prodi (2022-2026)',
-        },
-      ],
-    },
-    {
-      type: 'link',
-      name: 'Layanan PKK',
-      href: '/layanan-pkk',
-      icon: PlayCircle,
-      exactMatch: false,
-    },
-  ];
+function ExternalLinks() {
+  return EXTERNAL_LINKS.map(({ name, href }) => (
+    <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+      {name}<ArrowUpRight size={13} aria-hidden="true" />
+    </a>
+  ));
+}
 
-  const isCategoryActive = (category) => {
-    if (category.type === 'link') {
-      if (category.href === '/layanan-pkk') {
-        return pathname === '/layanan-pkk' || pathname === '/tutorial';
-      }
-      return pathname === category.href;
-    }
-    return category.matchPrefixes?.some((prefix) => pathname.startsWith(prefix));
-  };
-
-  // Hover handlers with debounce to prevent menu flickering
-  const handleMouseEnter = (id) => {
-    if (dropdownTimeoutRef.current) {
-      clearTimeout(dropdownTimeoutRef.current);
-    }
-    setOpenDropdown(id);
-  };
-
-  const handleMouseLeave = () => {
-    dropdownTimeoutRef.current = setTimeout(() => {
-      setOpenDropdown(null);
-    }, 160);
-  };
-
-  const toggleDropdown = (id) => {
-    setOpenDropdown((prev) => (prev === id ? null : id));
-  };
-
-  const toggleMobileAccordion = (id) => {
-    setMobileExpanded((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
-  // Close desktop dropdowns on click outside
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (navContainerRef.current && !navContainerRef.current.contains(e.target)) {
-        setOpenDropdown(null);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  // Close all menus on pathname change
-  useEffect(() => {
-    setOpenDropdown(null);
-    setMobileMenuOpen(false);
-  }, [pathname]);
-
-  // Expand the active mobile accordion automatically
-  useEffect(() => {
-    if (['/surat', '/kalender-akademik', '/akreditasi'].includes(pathname)) {
-      setMobileExpanded((prev) => ({ ...prev, pendidikan: true }));
-    } else if (['/beasiswa', '/prestasi', '/kegiatan', '/berita', '/ukm'].includes(pathname)) {
-      setMobileExpanded((prev) => ({ ...prev, kemahasiswaan: true }));
-    } else if (['/tracer-study', '/alumni'].includes(pathname)) {
-      setMobileExpanded((prev) => ({ ...prev, kealumnian: true }));
-    }
-  }, [pathname]);
-
-  // Close mobile drawer on Escape key
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setMobileMenuOpen(false);
-        setOpenDropdown(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+function AccountActions({ user, onNavigate }) {
+  const student = user?.role === 'MAHASISWA';
+  const accountLink = student ? '/mahasiswa/dashboard' : '/kelola';
+  const accountLabel = student ? 'Portal Mahasiswa' : user?.role === 'ADMIN' ? 'Panel Admin' : 'Panel Prodi';
+  const AccountIcon = student ? GraduationCap : Database;
 
   return (
-    <header
-      className="site-header"
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 1000,
-        width: '100%',
-        backgroundColor: '#ffffff',
-        transition: 'all 0.25s ease',
-      }}
-    >
-      {/* Top Utility Bar (Institutional Quick Access from DESIGN.md Section 10 & 11) */}
-      <div
-        style={{
-          backgroundColor: 'var(--usu-brand-deep)',
-          color: '#ffffff',
-          fontSize: '0.78rem',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-          padding: '0.35rem 0',
-        }}
-      >
-        <div
-          className="container"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', color: '#e0ebe4' }}>
-            <span style={{ fontWeight: 600, color: 'var(--usu-accent)' }}>
-              Portal Layanan PKK Vokasi USU
-            </span>
-            <span style={{ opacity: 0.5 }}>|</span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <Clock size={12} style={{ color: 'var(--usu-accent)' }} />
-              <span>Senin - Jumat (08.00 - 16.00 WIB)</span>
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-            <a
-              href="https://vokasi.usu.ac.id"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: '#e0ebe4', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-            >
-              <span>Fakultas Vokasi</span>
-              <ExternalLink size={11} style={{ opacity: 0.7 }} />
-            </a>
-            <a
-              href="https://sia.usu.ac.id"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: '#e0ebe4', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-            >
-              <span>SIA USU</span>
-              <ExternalLink size={11} style={{ opacity: 0.7 }} />
-            </a>
-            <a
-              href="https://satudata.usu.ac.id"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: '#e0ebe4', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-            >
-              <span>Satu Data</span>
-              <ExternalLink size={11} style={{ opacity: 0.7 }} />
-            </a>
-          </div>
+    <>
+      <Link href="/surat" className={styles.secondary} onClick={onNavigate}>
+        <FileText size={16} aria-hidden="true" />Ajukan Surat
+      </Link>
+      {user ? (
+        <>
+          <Link href={accountLink} className={styles.primary} onClick={onNavigate}
+            title={user.prodi ? `${accountLabel} · ${user.prodi}` : accountLabel}>
+            <AccountIcon size={16} aria-hidden="true" />{accountLabel}
+          </Link>
+          <button className={styles.signOut} type="button" aria-label="Keluar akun"
+            title={user.name ? `Keluar dari akun ${user.name}` : 'Keluar akun'}
+            onClick={() => {
+              onNavigate();
+              signOut({ callbackUrl: '/' });
+            }}>
+            <LogOut size={17} aria-hidden="true" /><span>Keluar</span>
+          </button>
+        </>
+      ) : (
+        <Link href="/login" className={styles.primary} onClick={onNavigate}>
+          <LogIn size={16} aria-hidden="true" />Masuk
+        </Link>
+      )}
+    </>
+  );
+}
+
+function SubLinks({ items, pathname, onNavigate }) {
+  return items.map(({ name, href, icon: Icon, description }) => (
+    <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined} onClick={onNavigate}>
+      <span className={styles.subIcon}><Icon size={17} aria-hidden="true" /></span>
+      <span className={styles.subCopy}><strong>{name}</strong><small>{description}</small></span>
+    </Link>
+  ));
+}
+
+function animateNavigation(root, variant) {
+  if (!root || typeof root.animate !== 'function') return;
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (preference.matches) return;
+
+  const animations = navigationMotion[variant].flatMap(({ target, frames, duration, delay = 0 }) => {
+    const elements = target ? [...root.querySelectorAll(target)] : [root];
+    return elements.map(element => element.animate(frames, {
+      duration, delay, easing: 'cubic-bezier(.2,.7,.27,1)', fill: 'backwards'
+    }));
+  });
+  const cancel = () => animations.forEach(animation => animation.cancel());
+  preference.addEventListener('change', cancel, { once: true });
+  return () => {
+    preference.removeEventListener('change', cancel);
+    cancel();
+  };
+}
+
+function MenuGlyph({ open }) {
+  const root = useRef(null);
+  const previous = useRef(open);
+
+  useEffect(() => {
+    if (previous.current === open) return;
+    previous.current = open;
+    return animateNavigation(root.current, open ? 'menu-open' : 'menu-close');
+  }, [open]);
+
+  return (
+    <span className={styles.menuGlyph} ref={root} data-open={open} aria-hidden="true">
+      <span data-stroke="top" />
+      <span data-stroke="middle" />
+      <span data-stroke="bottom" />
+    </span>
+  );
+}
+
+export default function Navbar() {
+  const pathname = usePathname() ?? '/';
+  const { data: session } = useSession();
+  const [desktopOpen, setDesktopOpen] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState(null);
+  const header = useRef(null);
+  const mobileToggle = useRef(null);
+  const desktopToggles = useRef({});
+  const desktopPanels = useRef({});
+  const mobilePanel = useRef(null);
+  const mobileSubmenu = useRef(null);
+  const leaveTimer = useRef(null);
+  const pinnedDropdown = useRef(null);
+
+  function closeNavigation() {
+    pinnedDropdown.current = null;
+    clearTimeout(leaveTimer.current);
+    setDesktopOpen(null);
+    setMobileOpen(false);
+  }
+
+  useEffect(() => {
+    closeNavigation();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (desktopOpen) return animateNavigation(desktopPanels.current[desktopOpen], desktopOpen);
+  }, [desktopOpen]);
+
+  useEffect(() => {
+    if (mobileOpen) return animateNavigation(mobilePanel.current, 'mobile-panel');
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (mobileOpen && mobileSection) return animateNavigation(mobileSubmenu.current, 'mobile-section');
+  }, [mobileOpen, mobileSection]);
+
+  useEffect(() => {
+    const layout = window.matchMedia('(min-width: 76rem)');
+    const closeOutside = event => {
+      if (!header.current?.contains(event.target)) closeNavigation();
+    };
+    layout.addEventListener('change', closeNavigation);
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      clearTimeout(leaveTimer.current);
+      layout.removeEventListener('change', closeNavigation);
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, []);
+
+  function handleEscape(event) {
+    if (event.key !== 'Escape' || (!mobileOpen && !desktopOpen)) return;
+    event.stopPropagation();
+    if (mobileOpen) mobileToggle.current?.focus();
+    else desktopToggles.current[desktopOpen]?.focus();
+    closeNavigation();
+  }
+
+  function toggleMobile() {
+    setDesktopOpen(null);
+    if (!mobileOpen) {
+      setMobileSection(NAV_ITEMS.find(item => item.type === 'dropdown' && sectionIsActive(item, pathname))?.id ?? null);
+    }
+    setMobileOpen(open => !open);
+  }
+
+  return (
+    <header ref={header} className={styles.header} onKeyDown={handleEscape}>
+      <div className={styles.utility}>
+        <div className={styles.utilityInner}>
+          <span><Clock size={13} aria-hidden="true" />Senin–Jumat, 08.00–16.00 WIB</span>
+          <div><ExternalLinks /></div>
         </div>
       </div>
 
-      {/* Main Clean Institutional Navbar */}
-      <nav
-        style={{
-          backgroundColor: '#ffffff',
-          borderBottom: '1px solid var(--usu-border)',
-          boxShadow: '0 2px 8px rgba(12, 59, 42, 0.04)',
-          position: 'relative',
-          zIndex: 1000,
-        }}
-      >
-        <div
-          className="container"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '0.65rem 1.25rem',
-            gap: '1rem',
-          }}
-        >
-          {/* Logo & Brand Identity */}
-          <Link
-            href="/"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.85rem',
-              textDecoration: 'none',
-              flexShrink: 0,
-            }}
-          >
-            <div
-              style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: 'var(--usu-radius-control)',
-                background: '#ffffff',
-                border: '1.5px solid var(--usu-accent)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '3px',
-                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.06)',
-              }}
-            >
-              <img
-                src="/assets/mainlogo.webp"
-                alt="Logo USU"
-                style={{
-                  height: '36px',
-                  width: 'auto',
-                  objectFit: 'contain',
-                }}
-              />
-            </div>
+      <div className={styles.frame}>
+        <Link className={styles.brand} href="/" aria-label="Beranda PKK Fakultas Vokasi USU" onClick={closeNavigation}>
+          <img src="/assets/mainlogo.webp" alt="" width="40" height="40" />
+          <span>
+            <small>Universitas Sumatera Utara</small>
+            <strong>Fakultas Vokasi</strong>
+            <span className={styles.brandLong}>Pendidikan, Kemahasiswaan &amp; Kealumnian</span>
+          </span>
+        </Link>
 
-            <div>
-              <div
-                style={{
-                  fontSize: '0.65rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  color: 'var(--usu-brand)',
-                  textTransform: 'uppercase',
-                  lineHeight: 1.1,
-                  marginBottom: '2px',
-                }}
-              >
-                Universitas Sumatera Utara
-              </div>
-              <div
-                style={{
-                  fontSize: '1.1rem',
-                  fontWeight: 700,
-                  fontFamily: 'var(--usu-font)',
-                  letterSpacing: '-0.01em',
-                  color: 'var(--usu-brand)',
-                  lineHeight: 1.15,
-                }}
-              >
-                Fakultas Vokasi
-              </div>
-              <div
-                style={{
-                  fontSize: '0.72rem',
-                  color: 'var(--usu-text-secondary)',
-                  fontWeight: 500,
-                  lineHeight: 1.2,
-                  marginTop: '1px',
-                }}
-              >
-                Pendidikan, Kemahasiswaan & Kealumnian (PKK)
-              </div>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Links with Category Dropdowns */}
-          <div ref={navContainerRef} className="nav-desktop-container">
-            {navItems.map((item) => {
-              if (item.type === 'link') {
-                const isActive = pathname === item.href;
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      padding: '0.5rem 0.85rem',
-                      borderRadius: 'var(--usu-radius-control)',
-                      fontSize: '0.875rem',
-                      fontWeight: isActive ? 600 : 500,
-                      color: isActive ? 'var(--usu-brand)' : 'var(--usu-text)',
-                      backgroundColor: isActive ? 'var(--usu-surface)' : 'transparent',
-                      border: isActive ? '1px solid var(--usu-border)' : '1px solid transparent',
-                      transition: 'all 0.18s ease',
-                      textDecoration: 'none',
-                      whiteSpace: 'nowrap',
-                    }}
-                    className="nav-link-hover"
-                  >
-                    {Icon && <Icon size={15} style={{ color: isActive ? 'var(--usu-brand)' : 'var(--usu-text-secondary)' }} />}
-                    <span>{item.name}</span>
-                  </Link>
-                );
-              }
-
-              // Dropdown Category Component
-              const isActive = isCategoryActive(item);
-              const isOpen = openDropdown === item.id;
-              const Icon = item.icon;
-
-              return (
-                <div
-                  key={item.id}
-                  style={{ position: 'relative' }}
-                  onMouseEnter={() => handleMouseEnter(item.id)}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleDropdown(item.id)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      padding: '0.5rem 0.85rem',
-                      borderRadius: 'var(--usu-radius-control)',
-                      fontSize: '0.875rem',
-                      fontWeight: isActive || isOpen ? 600 : 500,
-                      color: isActive || isOpen ? 'var(--usu-brand)' : 'var(--usu-text)',
-                      backgroundColor: isActive || isOpen ? 'var(--usu-surface)' : 'transparent',
-                      border: isActive || isOpen ? '1px solid var(--usu-border)' : '1px solid transparent',
-                      transition: 'all 0.18s ease',
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                      background: 'none',
-                    }}
-                    aria-expanded={isOpen}
-                    aria-haspopup="true"
-                    aria-label={`Menu ${item.name}`}
-                  >
-                    {Icon && <Icon size={15} style={{ color: isActive || isOpen ? 'var(--usu-brand)' : 'var(--usu-text-secondary)' }} />}
-                    <span>{item.name}</span>
-                    <ChevronDown
-                      size={14}
-                      style={{
-                        color: isActive || isOpen ? 'var(--usu-brand)' : 'var(--usu-text-secondary)',
-                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.2s ease',
-                      }}
-                    />
-                  </button>
-
-                  {/* Floating Dropdown Menu Panel (DESIGN.md Section 11 & tokens.css) */}
-                  {isOpen && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: 'calc(100% + 6px)',
-                        left: '0',
-                        minWidth: '320px',
-                        backgroundColor: '#ffffff',
-                        borderRadius: 'var(--usu-radius-control)',
-                        border: '1px solid var(--usu-border)',
-                        boxShadow: 'var(--usu-shadow-menu)',
-                        padding: '0.4rem',
-                        zIndex: 1100,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.2rem',
-                        animation: 'fadeInSlide 0.18s ease forwards',
-                      }}
-                      role="menu"
-                    >
-                      {item.items.map((subItem) => {
-                        const isSubActive =
-                          pathname === subItem.href ||
-                          (subItem.href.includes('#jumlah-alumni') && pathname === '/tracer-study');
-                        const SubIcon = subItem.icon;
-
-                        return (
-                          <Link
-                            key={subItem.name}
-                            href={subItem.href}
-                            onClick={() => {
-                              setOpenDropdown(null);
-                              if (pathname === '/tracer-study' && subItem.href.includes('#jumlah-alumni')) {
-                                const el = document.getElementById('jumlah-alumni');
-                                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                              }
-                            }}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '0.75rem',
-                              padding: '0.65rem 0.75rem',
-                              borderRadius: 'var(--usu-radius-control)',
-                              textDecoration: 'none',
-                              backgroundColor: isSubActive ? 'var(--usu-surface)' : 'transparent',
-                              transition: 'all 0.15s ease',
-                            }}
-                            className="dropdown-item-hover"
-                            role="menuitem"
-                          >
-                            <div
-                              style={{
-                                width: '32px',
-                                height: '32px',
-                                borderRadius: 'var(--usu-radius-control)',
-                                backgroundColor: isSubActive ? 'rgba(0, 105, 55, 0.12)' : 'var(--usu-surface)',
-                                color: isSubActive ? 'var(--usu-brand)' : 'var(--usu-brand)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0,
-                              }}
-                            >
-                              <SubIcon size={16} />
-                            </div>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div
-                                style={{
-                                  fontSize: '0.85rem',
-                                  fontWeight: isSubActive ? 700 : 600,
-                                  color: isSubActive ? 'var(--usu-brand)' : 'var(--usu-text)',
-                                  lineHeight: 1.25,
-                                }}
-                              >
-                                {subItem.name}
-                              </div>
-                              {subItem.description && (
-                                <div
-                                  style={{
-                                    fontSize: '0.72rem',
-                                    color: 'var(--usu-text-secondary)',
-                                    lineHeight: 1.2,
-                                    marginTop: '2px',
-                                    whiteSpace: 'normal',
-                                  }}
-                                >
-                                  {subItem.description}
-                                </div>
-                              )}
-                            </div>
-                            {isSubActive && (
-                              <span
-                                style={{
-                                  width: '6px',
-                                  height: '6px',
-                                  borderRadius: '50%',
-                                  backgroundColor: 'var(--usu-brand)',
-                                  flexShrink: 0,
-                                }}
-                              />
-                            )}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+        <nav className={styles.desktop} aria-label="Navigasi utama">
+          <ul>
+            {NAV_ITEMS.map(item => {
+              const active = sectionIsActive(item, pathname);
+              if (item.type === 'link') return (
+                <li key={item.href}>
+                  <Link className={styles.topLink} href={item.href}
+                    aria-current={active ? 'page' : undefined} onClick={closeNavigation}>{item.name}</Link>
+                </li>
               );
-            })}
-          </div>
-
-          {/* Right Action Bar (Session Status / Quick Action / Mobile Toggle) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
-            {/* Quick Action: Ajukan Surat Permohonan */}
-            <Link
-              href="/surat"
-              className="usu-button usu-button--secondary nav-action-btn-desktop"
-              style={{
-                minBlockSize: '2.25rem',
-                padding: '0.4rem 0.85rem',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
-            >
-              <FileText size={14} />
-              <span>Ajukan Surat</span>
-            </Link>
-
-            {/* If not authenticated, show direct Login gateway button */}
-            {!session && (
-              <Link
-                href="/login"
-                className="usu-button usu-button--primary nav-action-btn-desktop"
-                style={{
-                  minBlockSize: '2.25rem',
-                  padding: '0.4rem 0.95rem',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                }}
-                title="Masuk ke Sistem (Mahasiswa, Pegawai, Admin)"
-              >
-                <LogIn size={14} />
-                <span>Masuk</span>
-              </Link>
-            )}
-
-            {/* If authenticated session exists, show role-aware controls */}
-            {session && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                {session?.user?.role === 'MAHASISWA' ? (
-                  <Link
-                    href="/mahasiswa/dashboard"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      padding: '0.4rem 0.75rem',
-                      borderRadius: 'var(--usu-radius-control)',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      color: 'var(--usu-brand-deep)',
-                      backgroundColor: 'var(--usu-surface)',
-                      border: '1px solid var(--usu-border)',
-                      textDecoration: 'none',
-                      whiteSpace: 'nowrap',
-                    }}
-                    title="Portal Layanan Mahasiswa"
-                  >
-                    <GraduationCap size={14} />
-                    <span>Portal Mhs</span>
-                  </Link>
-                ) : (
-                  <Link
-                    href="/kelola"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      padding: '0.4rem 0.75rem',
-                      borderRadius: 'var(--usu-radius-control)',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      color: 'var(--usu-brand-deep)',
-                      backgroundColor: 'var(--usu-surface)',
-                      border: '1px solid var(--usu-border)',
-                      textDecoration: 'none',
-                      whiteSpace: 'nowrap',
-                    }}
-                    title={
-                      session?.user?.role === 'ADMIN'
-                        ? 'Panel Data Admin (Semua Prodi)'
-                        : `Panel Data Prodi (${session?.user?.prodi || ''})`
+              const open = desktopOpen === item.id;
+              return (
+                <li key={item.id} className={styles.desktopItem} data-desktop-dropdown
+                  onPointerEnter={event => {
+                    if (event.pointerType !== 'mouse' || pinnedDropdown.current) return;
+                    if (desktopOpen && desktopOpen !== item.id && document.activeElement?.closest('[data-desktop-dropdown]')) return;
+                    clearTimeout(leaveTimer.current);
+                    setDesktopOpen(item.id);
+                  }}
+                  onPointerLeave={event => {
+                    if (event.pointerType !== 'mouse' || pinnedDropdown.current === item.id || event.currentTarget.contains(document.activeElement)) return;
+                    leaveTimer.current = setTimeout(() => setDesktopOpen(current => current === item.id ? null : current), 130);
+                  }}
+                  onBlur={event => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      if (pinnedDropdown.current === item.id) pinnedDropdown.current = null;
+                      setDesktopOpen(current => current === item.id ? null : current);
                     }
-                  >
-                    <Database size={13} />
-                    <span>{session?.user?.role === 'ADMIN' ? 'Panel Admin' : 'Panel Prodi'}</span>
-                  </Link>
-                )}
-
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    padding: '0.4rem 0.65rem',
-                    borderRadius: 'var(--usu-radius-control)',
-                    backgroundColor: 'var(--usu-surface)',
-                    color: 'var(--usu-text)',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                  }}
-                  title={`Login sebagai ${session?.user?.name || 'Pengguna'} (${session?.user?.role || ''}${session?.user?.prodi ? ' - ' + session.user.prodi : ''})`}
-                >
-                  <User size={13} />
-                  <span style={{ maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {session?.user?.role === 'MAHASISWA'
-                      ? (session?.user?.nim || session?.user?.name?.split(' ')[0] || 'Mhs')
-                      : (session?.user?.name?.split(' ')[0] || 'User')}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => signOut({ callbackUrl: '/' })}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '8px',
-                    backgroundColor: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    color: '#dc2626',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                  }}
-                  title="Keluar dari sesi"
-                  aria-label="Logout"
-                >
-                  <LogOut size={14} />
-                </button>
-              </div>
-            )}
-
-            {/* Mobile Hamburger Toggle Button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="nav-mobile-toggle-btn"
-              aria-label="Buka Menu Navigasi"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav-drawer"
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Slide-Down Drawer Menu with Accordions */}
-        {mobileMenuOpen && (
-          <div
-            id="mobile-nav-drawer"
-            role="region"
-            aria-label="Menu Navigasi Mobile"
-            style={{
-              backgroundColor: '#ffffff',
-              borderTop: '1px solid var(--border-subtle)',
-              padding: '1rem 1.25rem 1.5rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.5rem',
-              boxShadow: '0 16px 36px rgba(0, 54, 32, 0.12)',
-              maxHeight: '85vh',
-              overflowY: 'auto',
-              position: 'relative',
-              zIndex: 1050,
-            }}
-          >
-            {navItems.map((item) => {
-              if (item.type === 'link') {
-                const isActive = pathname === item.href;
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '0.75rem 1rem',
-                      borderRadius: '10px',
-                      fontSize: '0.9rem',
-                      fontWeight: isActive ? 700 : 600,
-                      color: isActive ? 'var(--usu-green)' : '#334155',
-                      backgroundColor: isActive ? 'var(--usu-green-soft)' : '#f8fafc',
-                      border: isActive ? '1px solid rgba(6, 127, 66, 0.22)' : '1px solid transparent',
-                      textDecoration: 'none',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      {Icon && <Icon size={16} style={{ color: isActive ? 'var(--usu-green)' : '#64748b' }} />}
-                      <span>{item.name}</span>
-                    </div>
-                    <ChevronRight size={15} style={{ color: isActive ? 'var(--usu-green)' : '#94a3b8' }} />
-                  </Link>
-                );
-              }
-
-              // Dropdown Category in Mobile (Accordion)
-              const isCatActive = isCategoryActive(item);
-              const isExpanded = mobileExpanded[item.id];
-              const Icon = item.icon;
-
-              return (
-                <div
-                  key={item.id}
-                  style={{
-                    borderRadius: 'var(--usu-radius-control)',
-                    border: isCatActive ? '1px solid var(--usu-border-strong)' : '1px solid var(--usu-border)',
-                    backgroundColor: isCatActive ? 'var(--usu-surface)' : '#ffffff',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleMobileAccordion(item.id)}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '0.75rem 1rem',
-                      backgroundColor: isCatActive ? 'var(--usu-surface)' : '#f8fafc',
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      fontWeight: 600,
-                      color: isCatActive ? 'var(--usu-brand)' : 'var(--usu-text)',
-                    }}
-                    aria-expanded={isExpanded}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      {Icon && <Icon size={16} style={{ color: isCatActive ? 'var(--usu-brand)' : 'var(--usu-text-secondary)' }} />}
-                      <span>{item.name}</span>
-                    </div>
-                    <ChevronDown
-                      size={15}
-                      style={{
-                        color: isCatActive ? 'var(--usu-brand)' : 'var(--usu-text-secondary)',
-                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.2s ease',
-                      }}
-                    />
+                  }}>
+                  <button ref={button => { desktopToggles.current[item.id] = button; }} type="button"
+                    className={styles.topLink} data-active={active} aria-expanded={open}
+                    aria-controls={`usu-desktop-${item.id}`}
+                    onClick={() => {
+                      clearTimeout(leaveTimer.current);
+                      const next = pinnedDropdown.current === item.id ? null : item.id;
+                      pinnedDropdown.current = next;
+                      setDesktopOpen(next);
+                    }}>
+                    {item.name}<ChevronDown size={14} aria-hidden="true" />
                   </button>
-
-                  {isExpanded && (
-                    <div
-                      style={{
-                        padding: '0.35rem 0.5rem 0.5rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.25rem',
-                        backgroundColor: '#ffffff',
-                      }}
-                    >
-                      {item.items.map((subItem) => {
-                        const isSubActive =
-                          pathname === subItem.href ||
-                          (subItem.href.includes('#jumlah-alumni') && pathname === '/tracer-study');
-                        const SubIcon = subItem.icon;
-
-                        return (
-                          <Link
-                            key={subItem.name}
-                            href={subItem.href}
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              if (pathname === '/tracer-study' && subItem.href.includes('#jumlah-alumni')) {
-                                const el = document.getElementById('jumlah-alumni');
-                                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                              }
-                            }}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '0.65rem',
-                              padding: '0.6rem 0.75rem',
-                              borderRadius: 'var(--usu-radius-control)',
-                              textDecoration: 'none',
-                              fontSize: '0.85rem',
-                              fontWeight: isSubActive ? 600 : 500,
-                              color: isSubActive ? 'var(--usu-brand)' : 'var(--usu-text)',
-                              backgroundColor: isSubActive ? 'var(--usu-surface)' : 'transparent',
-                            }}
-                          >
-                            <div
-                              style={{
-                                width: '28px',
-                                height: '28px',
-                                borderRadius: 'var(--usu-radius-control)',
-                                backgroundColor: isSubActive ? 'rgba(0, 105, 55, 0.12)' : 'var(--usu-surface)',
-                                color: 'var(--usu-brand)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0,
-                              }}
-                            >
-                              <SubIcon size={14} />
-                            </div>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>{subItem.name}</div>
-                              {subItem.description && (
-                                <div style={{ fontSize: '0.7rem', color: 'var(--usu-text-secondary)', lineHeight: 1.2 }}>
-                                  {subItem.description}
-                                </div>
-                              )}
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                  <div id={`usu-desktop-${item.id}`} className={styles.dropdown} hidden={!open}
+                    ref={panel => { desktopPanels.current[item.id] = panel; }}>
+                    {open && (
+                      <>
+                        <div className={styles.dropdownTitle}>{item.name}<UsuMotion variant={item.id === 'pendidikan' ? 'stripe-pri' : item.id === 'kemahasiswaan' ? 'flower-ora' : 'circle-pri'} size="nav" /></div>
+                        <div className={styles.subLinks} data-menu-items><SubLinks items={item.items} pathname={pathname} onNavigate={closeNavigation} /></div>
+                      </>
+                    )}
+                  </div>
+                </li>
               );
             })}
+          </ul>
+        </nav>
 
-            {/* Non-Authenticated Mobile Login Gateway */}
-            {!session && (
-              <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.6rem',
-                    padding: '0.75rem 1rem',
-                    borderRadius: '10px',
-                    fontSize: '0.9rem',
-                    fontWeight: 700,
-                    color: '#ffffff',
-                    backgroundColor: 'var(--usu-brand)',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <LogIn size={16} />
-                  <span>Masuk ke Sistem (Mahasiswa / Pegawai / Admin)</span>
-                </Link>
-              </div>
-            )}
+        <div className={styles.desktopActions}><AccountActions user={session?.user} onNavigate={closeNavigation} /></div>
+        <button className={styles.mobileToggle} type="button" ref={mobileToggle} aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer" onClick={toggleMobile}>
+          <MenuGlyph open={mobileOpen} />
+          {mobileOpen ? 'Tutup' : 'Menu'}
+        </button>
 
-            {/* Authenticated Session Mobile Controls */}
-            {session && (
-              <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
-                {session?.user?.role === 'MAHASISWA' ? (
-                  <Link
-                    href="/mahasiswa/dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.75rem',
-                      padding: '0.75rem 1rem',
-                      borderRadius: '10px',
-                      fontSize: '0.9rem',
-                      fontWeight: 700,
-                      color: 'var(--usu-green-dark)',
-                      backgroundColor: 'var(--usu-green-soft)',
-                      border: '1px solid rgba(6, 127, 66, 0.25)',
-                      textDecoration: 'none',
-                      marginBottom: '0.5rem',
-                    }}
-                  >
-                    <GraduationCap size={16} />
-                    <span>Portal Mahasiswa ({session?.user?.nim || session?.user?.name})</span>
-                  </Link>
-                ) : (
-                  <Link
-                    href="/kelola"
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.75rem',
-                      padding: '0.75rem 1rem',
-                      borderRadius: '10px',
-                      fontSize: '0.9rem',
-                      fontWeight: 700,
-                      color: 'var(--usu-green-dark)',
-                      backgroundColor: 'var(--usu-green-soft)',
-                      border: '1px solid rgba(6, 127, 66, 0.25)',
-                      textDecoration: 'none',
-                      marginBottom: '0.5rem',
-                    }}
-                  >
-                    <Database size={16} />
-                    <span>
-                      {session?.user?.role === 'ADMIN'
-                        ? 'Panel Pengelolaan Data (Admin)'
-                        : `Panel Data Prodi (${session?.user?.prodi || ''})`}
-                    </span>
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    signOut({ callbackUrl: '/' });
-                  }}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.5rem',
-                    padding: '0.75rem 1rem',
-                    borderRadius: '10px',
-                    fontSize: '0.875rem',
-                    fontWeight: 600,
-                    color: '#dc2626',
-                    backgroundColor: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <LogOut size={15} />
-                  <span>Keluar dari Akun</span>
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </nav>
+        <nav id="mobile-nav-drawer" className={styles.mobile} ref={mobilePanel} aria-label="Navigasi utama" hidden={!mobileOpen}>
+          {mobileOpen && (
+            <>
+              <div className={styles.mobileTitle}>Menu PKK Vokasi <UsuMotion variant="burger-sec" size="nav" /></div>
+              <ul className={styles.mobileItems} data-menu-items>
+                {NAV_ITEMS.map(item => {
+                  const active = sectionIsActive(item, pathname);
+                  const Icon = item.icon;
+                  if (item.type === 'link') return (
+                    <li key={item.href}>
+                      <Link className={styles.mobileLink} href={item.href} aria-current={active ? 'page' : undefined}
+                        onClick={closeNavigation}><Icon size={19} aria-hidden="true" />{item.name}</Link>
+                    </li>
+                  );
+                  const expanded = mobileSection === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button type="button" className={styles.mobileLink} data-active={active} aria-expanded={expanded}
+                        aria-controls={`usu-mobile-${item.id}`} onClick={() => setMobileSection(expanded ? null : item.id)}>
+                        <Icon size={19} aria-hidden="true" />{item.name}<ChevronDown size={16} aria-hidden="true" />
+                      </button>
+                      <div id={`usu-mobile-${item.id}`} className={styles.subLinks} hidden={!expanded}
+                        ref={expanded ? mobileSubmenu : undefined}>
+                        {expanded && <SubLinks items={item.items} pathname={pathname} onNavigate={closeNavigation} />}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className={styles.mobileActions}><AccountActions user={session?.user} onNavigate={closeNavigation} /></div>
+              <div className={styles.mobileExternal}><ExternalLinks /></div>
+            </>
+          )}
+        </nav>
+      </div>
     </header>
   );
 }

@@ -59,7 +59,7 @@
   --usu-gutter: 1rem;
   --usu-grid-gap: 1rem;
   --usu-section-space: clamp(2.5rem, 1.8rem + 2.5vw, 5rem);
-  --usu-header-offset: 6rem;
+  --usu-header-offset: 5.25rem;
   --usu-radius-flat: 0;
   --usu-radius-sm: 0.125rem;
   --usu-radius-control: 0.25rem;
@@ -141,7 +141,7 @@
 }
 
 @media (min-width: 48rem) {
-  :root { --usu-gutter: 1.5rem; --usu-grid-gap: 1.5rem; }
+  :root { --usu-gutter: 1.5rem; --usu-grid-gap: 1.5rem; --usu-header-offset: 7.25rem; }
 }
 @media (min-width: 80rem) {
   :root { --usu-gutter: 2rem; --usu-grid-gap: 2rem; }
@@ -981,67 +981,6 @@ a {
   user-select: none;
 }
 
-/* =========================================================
-   RESPONSIVE NAVBAR & MOBILE SYSTEM
-   ========================================================= */
-.site-header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 1000 !important;
-  width: 100% !important;
-  background-color: #ffffff !important;
-  box-shadow: 0 4px 20px rgba(6, 127, 66, 0.05) !important;
-}
-
-.nav-desktop-container {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.nav-mobile-toggle-btn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-subtle);
-  background: #ffffff;
-  color: var(--usu-green);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.nav-mobile-toggle-btn:hover {
-  background: var(--usu-green-soft);
-  border-color: var(--usu-green);
-}
-
-@keyframes fadeInSlide {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.dropdown-item-hover:hover {
-  background-color: var(--usu-green-soft) !important;
-}
-
-@media (max-width: 880px) {
-  .nav-desktop-container {
-    display: none !important;
-  }
-  .nav-mobile-toggle-btn {
-    display: flex !important;
-  }
-}
-
 @media (max-width: 640px) {
   .card {
     padding: 1.15rem !important;
@@ -1069,7 +1008,7 @@ a {
 
 .hero-grid-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   align-items: center;
   gap: 3rem;
 }
@@ -1189,7 +1128,7 @@ a {
 .usu-inverse a:not(.usu-button) { color: #fff; }
 .usu-inverse .usu-meta { color: #e0ebe4; }
 .usu-skip-link {
-  position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100;
+  position: fixed; top: 0.5rem; left: 0.5rem; z-index: 1100;
   transform: translateY(-200%); padding: 0.75rem 1rem;
   color: #fff; background: var(--usu-brand-deep);
   border-radius: var(--usu-radius-control);
@@ -1692,13 +1631,13 @@ a {
   padding: 1.25rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
   position: sticky;
-  top: 90px;
+  top: var(--usu-header-offset);
 }
 
 @media (max-width: 900px) {
   .ukm-detail-sidebar {
     position: sticky;
-    top: 70px;
+    top: var(--usu-header-offset);
     z-index: 30;
     padding: 0.65rem 0.75rem;
     border-radius: 10px;
@@ -1727,6 +1666,77 @@ a {
   }
 }
 
+/* Portal controls and responsive content */
+.usu-result-bar {
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
 
+.usu-control-row {
+  flex-wrap: wrap;
+}
 
+.usu-search-form > :first-child,
+.usu-inline-grid > *,
+.usu-role-strip > * {
+  min-inline-size: 0;
+}
 
+.usu-role-strip {
+  overflow-wrap: anywhere;
+}
+
+.usu-module-tabs {
+  scroll-snap-type: inline proximity;
+  overscroll-behavior-inline: contain;
+}
+
+.usu-module-tabs .tab-btn {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.usu-redirect-status {
+  padding-inline: 1rem;
+  text-align: center;
+}
+
+:is(.table-wrapper, .ukm-table-scroll, [role="region"][tabindex="0"]) {
+  max-inline-size: 100%;
+  overscroll-behavior-inline: contain;
+}
+
+:is(.table-wrapper, .ukm-table-scroll, [role="region"][tabindex="0"]):focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 40rem) {
+  .usu-filter-panel {
+    padding: clamp(0.875rem, 4vw, 1.125rem) !important;
+  }
+
+  .usu-inline-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .usu-view-controls {
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+  }
+
+  .usu-view-controls > button {
+    flex: 1 1 auto;
+  }
+
+  :is(.usu-search-form, .usu-filter-panel) :is(input, select) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.usu-filter-panel, .usu-view-controls, .usu-module-tabs) :is(button, input, select),
+  .usu-search-form :is(button, input) {
+    min-block-size: 2.75rem;
+  }
+}

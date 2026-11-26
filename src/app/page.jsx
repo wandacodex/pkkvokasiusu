@@ -31,11 +31,12 @@ import {
 } from 'lucide-react';
 import HeroBanner from '@/src/components/HeroBanner';
 import { TEMPLATE_SURAT, INITIAL_PRESTASI } from '@/src/lib/mockData';
+import UsuMotion from '@/src/components/UsuMotion';
 
 export default function HomePage() {
   const [stats, setStats] = useState({
     beasiswaCount: 3645,
-    prestasiCount: 107,
+    prestasiCount: 71,
     tracerCount: 630,
   });
 
@@ -153,7 +154,12 @@ export default function HomePage() {
         }
         if (resPres.success && resPres.data) {
           setStats(prev => ({ ...prev, prestasiCount: resPres.total || prev.prestasiCount }));
-          const sorted = [...resPres.data].sort((a, b) => (b.tahun || 0) - (a.tahun || 0));
+          const sorted = [...resPres.data].sort((a, b) => {
+            const dateB = b.isoDate ? new Date(b.isoDate).getTime() : (b.tahun ? new Date(b.tahun, 0, 1).getTime() : 0);
+            const dateA = a.isoDate ? new Date(a.isoDate).getTime() : (a.tahun ? new Date(a.tahun, 0, 1).getTime() : 0);
+            if (dateB !== dateA) return dateB - dateA;
+            return (b.tahun || 0) - (a.tahun || 0);
+          });
           setFeaturedPrestasi(sorted.slice(0, 3));
         }
         if (resTrc.success) {
@@ -296,6 +302,7 @@ export default function HomePage() {
                 </div>
                 <h2 style={{ fontSize: 'clamp(1.25rem, 2.5vw, 1.5rem)', color: 'var(--usu-brand)', fontWeight: 700, marginBottom: '0.35rem' }}>
                   Koleksi Template Surat Permohonan Mahasiswa
+                  <UsuMotion variant="stripe-pri" />
                 </h2>
                 <p style={{ fontSize: '0.9rem', color: 'var(--usu-text-secondary)', margin: 0, maxWidth: '68ch' }}>
                   Pilih keperluan administrasi akademik atau magang Anda untuk mengisi formulir daring terstruktur dan mengunduh format surat resmi langsung di halaman layanan surat.
@@ -314,7 +321,7 @@ export default function HomePage() {
             </div>
 
             {/* Grid 4 Popular Templates */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1.25rem' }}>
               {TEMPLATE_SURAT.slice(0, 4).map((item) => (
                 <div
                   key={item.id}
@@ -414,13 +421,14 @@ export default function HomePage() {
             </div>
             <h2 style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.25rem)', color: 'var(--usu-brand)', marginBottom: '0.85rem', fontWeight: 700 }}>
               Layanan Utama Mahasiswa & Alumni
+              <UsuMotion variant="burger-sec" />
             </h2>
             <p style={{ color: 'var(--usu-text-secondary)', fontSize: '0.95rem', lineHeight: 1.65 }}>
               Akses cepat dan terintegrasi untuk kebutuhan administrasi akademik, direktori beasiswa, rekognisi mahasiswa berprestasi, dan evaluasi capaian karir lulusan.
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1.5rem' }}>
             {/* Card 1: Surat Permohonan */}
             <div
               style={{
@@ -731,6 +739,7 @@ export default function HomePage() {
               </div>
               <h2 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--usu-brand)', margin: '0 0 0.5rem', letterSpacing: '-0.02em' }}>
                 Warta & Berita Terkini
+                <UsuMotion variant="pixel-sec2" />
               </h2>
               <p style={{ fontSize: '0.925rem', color: 'var(--usu-text-secondary)', margin: 0, maxWidth: '640px' }}>
                 Informasi dan rilis pers resmi yang disinkronisasi langsung dari sistem publikasi utama Universitas Sumatera Utara & Fakultas Vokasi USU.
@@ -812,7 +821,7 @@ export default function HomePage() {
               <p style={{ color: 'var(--usu-text-secondary)', margin: 0 }}>Belum ada rilis berita yang dapat dimuat dari server saat ini.</p>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.75rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.75rem' }}>
               {newsList.slice(0, 6).map((item) => (
                 <article
                   key={item.id}
@@ -951,7 +960,7 @@ export default function HomePage() {
       {/* SECTION 3: Kegiatan, Informasi Resmi & Kalender Akademik Resmi USU */}
       <section style={{ backgroundColor: 'var(--usu-surface)', padding: '4.5rem 0', borderTop: '1px solid var(--usu-border)', borderBottom: '1px solid var(--usu-border)' }}>
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2.5rem' }}>
             
             {/* Kolom Kiri: Kegiatan & Informasi Resmi (Live API vokasi.usu.ac.id & Satker USU) */}
             <div>
@@ -963,6 +972,7 @@ export default function HomePage() {
                   </div>
                   <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: '0 0 0.25rem', letterSpacing: '-0.01em' }}>
                     Kegiatan & Informasi Resmi
+                    <UsuMotion variant="flower-tra" />
                   </h3>
                   <p style={{ fontSize: '0.85rem', color: 'var(--usu-text-secondary)', margin: 0 }}>
                     Agenda event, edaran resmi, ormawa, dan beasiswa vokasi.usu.ac.id & satker USU
@@ -1181,6 +1191,7 @@ export default function HomePage() {
                   </div>
                   <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: '0 0 0.25rem', letterSpacing: '-0.01em' }}>
                     Agenda & Kalender Akademik
+                    <UsuMotion variant="circular-tra" />
                   </h3>
                   <p style={{ fontSize: '0.85rem', color: 'var(--usu-text-secondary)', margin: 0 }}>
                     Jadwal perkuliahan, UTS, UAS, dan wisuda resmi USU
@@ -1372,6 +1383,7 @@ export default function HomePage() {
               </div>
               <h2 style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.25rem)', color: 'var(--usu-brand)', fontWeight: 700 }}>
                 Torehan Prestasi Mahasiswa Vokasi
+                <UsuMotion variant="flower-sec2" />
               </h2>
               <p style={{ color: 'var(--usu-text-secondary)', fontSize: '0.95rem', margin: 0, maxWidth: '68ch' }}>
                 Dedikasi dan rekam jejak capaian membanggakan mahasiswa Fakultas Vokasi USU dalam kompetisi terapan Wilayah, Nasional, dan Internasional.
@@ -1385,7 +1397,7 @@ export default function HomePage() {
           </div>
 
           {/* Cards Showcase Prestasi Terbaru */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.5rem' }}>
             {featuredPrestasi.map((item) => (
               <div
                 key={item.id}
@@ -1540,6 +1552,7 @@ export default function HomePage() {
 
               <h2 style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.1rem)', color: '#ffffff', fontWeight: 700, marginBottom: '0.5rem' }}>
                 21 Program Studi Terapan Fakultas Vokasi USU
+                <UsuMotion variant="circle-sec2" />
               </h2>
 
               <p style={{ color: '#e0ebe4', fontSize: '0.925rem', lineHeight: 1.65 }}>

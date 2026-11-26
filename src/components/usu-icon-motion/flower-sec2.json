@@ -1,0 +1,19 @@
+{
+  "asset": "flower-sec2",
+  "duration": 1080,
+  "frames": [
+    {
+      "transform": "scale(.52) rotate(-72deg)",
+      "opacity": 0.12
+    },
+    {
+      "transform": "scale(1.12) rotate(8deg)",
+      "opacity": 1,
+      "offset": 0.74
+    },
+    {
+      "transform": "scale(1) rotate(0)",
+      "opacity": 1
+    }
+  ]
+}

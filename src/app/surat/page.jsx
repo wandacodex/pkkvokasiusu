@@ -22,6 +22,7 @@ import {
 import { TEMPLATE_SURAT } from '@/src/lib/mockData';
 import Toast from '@/src/components/Toast';
 import dynamic from 'next/dynamic';
+import UsuMotion from '@/src/components/UsuMotion';
 
 const SuratGeneratorModal = dynamic(() => import('@/src/components/SuratGeneratorModal'), {
   ssr: false,
@@ -150,6 +151,7 @@ export default function SuratPage() {
               }}
             >
               Template Surat Permohonan Mahasiswa
+              <UsuMotion variant="stripe-pri" size="hero" />
             </h1>
 
             <p
@@ -184,7 +186,7 @@ export default function SuratPage() {
       {/* Main Content Area */}
       <div className="container" style={{ marginTop: '-2rem', position: 'relative', zIndex: 20 }}>
         {/* Filter & Search Bar */}
-        <div
+        <div className="usu-filter-panel"
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '16px',
@@ -196,7 +198,7 @@ export default function SuratPage() {
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
             {/* Search Input */}
-            <div style={{ position: 'relative', flex: 1, minWidth: '280px', maxWidth: '480px' }}>
+            <div style={{ position: 'relative', flex: '1 1 16rem', minWidth: 0, maxWidth: '480px' }}>
               <input
                 type="text"
                 placeholder="Cari surat, kode, atau kata kunci (magang, beasiswa, pkl)..."
@@ -215,7 +217,7 @@ export default function SuratPage() {
               style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}
             >
               <Layers size={16} style={{ color: 'var(--usu-green)' }} />
-              <span>Menampilkan: <strong style={{ color: 'var(--usu-green-dark)' }}>{filteredTemplates.length} dari {TEMPLATE_SURAT.length} Template Dokumen</strong></span>
+              <span>Menampilkan: <strong style={{ color: 'var(--usu-green-dark)' }}>{filteredTemplates.length} dari {TEMPLATE_SURAT.length} Template Dokumen<UsuMotion variant="pixel-sec2" size="small" /></strong><UsuMotion variant="pixel-sec2" size="small" /></span>
             </div>
           </div>
 
@@ -485,6 +487,7 @@ export default function SuratPage() {
                     style={{ fontSize: '1.15rem', color: 'var(--usu-green-dark)', margin: 0, fontWeight: 700 }}
                   >
                     {activeModalTemplate.nama}
+                    <UsuMotion variant="plusx-sec2" />
                   </h3>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginTop: '2px' }}>
                     Kode: {activeModalTemplate.kode} • Format: {activeModalTemplate.formatDokumen} ({activeModalTemplate.fileSize})

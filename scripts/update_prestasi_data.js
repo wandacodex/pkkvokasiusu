@@ -3,7 +3,7 @@ const path = require('path');
 const { Redis } = require('@upstash/redis');
 
 // 1. Read the newly generated dataset
-const jsonPath = 'C:/Users/Wanda Annisa Lubis/.gemini/antigravity/brain/f900e514-1dbd-4845-8135-73f111d1b3f0/scratch/prestasi_dataset.json';
+const jsonPath = 'C:/Users/Wanda Annisa Lubis/.gemini/antigravity/brain/f900e514-1dbd-4845-8135-73f111d1b3f0/scratch/new_prestasi_dataset.json';
 if (!fs.existsSync(jsonPath)) {
   console.error('File not found:', jsonPath);
   process.exit(1);
