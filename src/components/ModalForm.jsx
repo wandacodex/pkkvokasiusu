@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, Save, Check, Lock, Building2, User, Calendar, Award } from 'lucide-react';
 import { PRODI_LIST } from '@/src/lib/mockData';
-import { KEGIATAN_CATEGORIES, OFFICIAL_SOURCES } from '@/src/lib/kegiatanData';
+import { KEGIATAN_CATEGORIES, OFFICIAL_SOURCES } from '@/src/lib/kegiatanOptions';
 import UsuMotion from '@/src/components/UsuMotion';
 
 export default function ModalForm({
@@ -102,8 +102,8 @@ export default function ModalForm({
           nim: '',
           username: '',
           email: '',
-          tanggalLahir: '2004-01-01',
-          password: '2004-01-01',
+          tanggalLahir: '',
+          password: '',
           category: 'pegawai',
           role: 'PEGAWAI',
           prodi: defaultProdi,
@@ -638,44 +638,55 @@ export default function ModalForm({
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div className="input-group">
-                    <label className="input-label">Nomor Induk Mahasiswa (NIM) <span className="required">*</span></label>
-                    <input
-                      type="text"
-                      name="nim"
-                      value={formData.nim || formData.username || ''}
-                      onChange={(e) => {
-                        handleChange(e);
-                        setFormData(prev => ({ ...prev, nim: e.target.value, username: e.target.value }));
-                      }}
-                      required
-                      placeholder="Contoh: 241751076"
-                      className="input-text"
-                      disabled={isEditing}
-                    />
-                    <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
-                      NIM digunakan sebagai kredensial masuk utama.
-                    </small>
-                  </div>
+                  {formData.category !== 'mahasiswa' && (
+                    <div className="input-group">
+                      <label className="input-label" htmlFor="account-nip">NIP <span className="required">*</span></label>
+                      <input
+                        id="account-nip"
+                        type="text"
+                        inputMode="numeric"
+                        name="nip"
+                        value={formData.nip || ''}
+                        onChange={handleChange}
+                        required
+                        className="input-text"
+                      />
+                    </div>
+                  )}
 
                   <div className="input-group">
-                    <label className="input-label">Tanggal Lahir (Kata Sandi) <span className="required">*</span></label>
+                    <label className="input-label">Tanggal Lahir <span className="required">*</span></label>
                     <input
                       type="date"
                       name="tanggalLahir"
-                      value={formData.tanggalLahir || formData.password || ''}
-                      onChange={(e) => {
-                        handleChange(e);
-                        setFormData(prev => ({ ...prev, tanggalLahir: e.target.value, password: e.target.value }));
-                      }}
+                      value={formData.tanggalLahir || ''}
+                      onChange={handleChange}
                       required={!isEditing}
                       className="input-text"
                     />
-                    <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
-                      Format: YYYY-MM-DD (Kredensial keamanan login).
-                    </small>
+
                   </div>
                 </div>
+
+                {formData.category !== 'mahasiswa' && (
+                  <div className="input-group">
+                    <label className="input-label" htmlFor="account-password">Kata sandi</label>
+                    <input
+                      id="account-password"
+                      type="password"
+                      autoComplete="new-password"
+                      aria-describedby="account-password-hint"
+                      name="password"
+                      minLength={12}
+                      value={formData.password || ''}
+                      onChange={handleChange}
+                      className="input-text"
+                    />
+                    <small id="account-password-hint" style={{ color: 'var(--text-muted)' }}>
+                      Isi minimal 12 karakter jika tanggal lahir tercantum di NIP.
+                    </small>
+                  </div>
+                )}
 
                 <div className="input-group">
                   <label className="input-label">Nama Lengkap & Gelar <span className="required">*</span></label>
@@ -719,8 +730,9 @@ export default function ModalForm({
                       <input
                         type="text"
                         name="nim"
-                        value={formData.nim || formData.username || ''}
+                        value={formData.nim || ''}
                         onChange={handleChange}
+                        required
                         placeholder="Contoh: 230501001"
                         className="input-text"
                       />

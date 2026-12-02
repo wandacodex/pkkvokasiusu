@@ -18,7 +18,6 @@ import {
   LogIn,
   LogOut,
   ShieldCheck,
-  UserCheck,
   AlertTriangle,
   FileSpreadsheet,
   FileText,
@@ -44,6 +43,9 @@ const SuratGeneratorModal = dynamic(() => import('@/src/components/SuratGenerato
 });
 import { downloadSampleTemplate, exportDataToExcel } from '@/src/lib/excelHelper';
 import UsuMotion from '@/src/components/UsuMotion';
+import SectionMotion from '@/src/components/SectionMotion';
+import { WorkspaceModules, WorkspaceOverview } from './WorkspaceChrome';
+import styles from './workspace.module.css';
 
 export default function KelolaDataPage() {
   const { data: session, status } = useSession();
@@ -505,6 +507,8 @@ export default function KelolaDataPage() {
       !searchQuery ||
       u.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.username?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      u.nip?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      u.nim?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.prodi?.toLowerCase().includes(searchQuery.toLowerCase());
 
@@ -522,170 +526,52 @@ export default function KelolaDataPage() {
   const totalPages = Math.ceil(activeList.length / pageSize) || 1;
   const paginatedRows = activeList.slice((page - 1) * pageSize, page * pageSize);
 
+
+  const modules = [
+    { id: 'beasiswa', label: 'Beasiswa', detail: 'Penerima beasiswa', icon: GraduationCap, count: filteredBeasiswa.length, scene: 'services' },
+    { id: 'prestasi', label: 'Prestasi', detail: 'Rekam prestasi mahasiswa', icon: Award, count: filteredPrestasi.length, scene: 'achievement' },
+    { id: 'tracer', label: 'Tracer Study', detail: 'Data alumni', icon: Briefcase, count: filteredTracer.length, scene: 'alumni' },
+    { id: 'kegiatan', label: 'Kegiatan & Agenda', detail: 'Informasi resmi', icon: Calendar, count: filteredKegiatan.length, scene: 'calendar' },
+    ...(isAdmin ? [{ id: 'users', label: 'Hak Akses & Pengguna', detail: 'Akun dan penugasan', icon: Users, count: usersList.length, scene: 'access' }] : [])
+  ];
+  const selectedModule = modules.find(module => module.id === activeTab) || modules[0];
+
+  function selectModule(id) {
+    setActiveTab(id);
+    setSearchQuery('');
+    setPage(1);
+  }
+
   return (
-    <div style={{ paddingBottom: '5rem' }}>
+    <div className={styles.page} data-workspace={isAdmin ? 'admin' : 'employee'}>
       <Toast message={toast.message} type={toast.type} onClose={() => setToast({ message: '', type: 'success' })} />
+      <WorkspaceOverview
+        admin={isAdmin}
+        name={session?.user?.name || 'Pengelola Vokasi'}
+        prodi={pegawaiProdi}
+        moduleCount={modules.length}
+        accountCount={usersList.length}
+        loading={loading}
+        onGenerate={() => setSuratGeneratorOpen(true)}
+        onReset={() => setResetConfirmOpen(true)}
+        onSignOut={() => signOut({ callbackUrl: '/' })}
+      />
 
-      {/* Header Banner */}
-      <section style={{ background: 'linear-gradient(135deg, #034825 0%, #067f42 65%, #022b16 100%)', color: '#ffffff', padding: '3.5rem 0 3.75rem', borderBottom: '4px solid var(--usu-gold)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', right: '-40px', bottom: '-40px', width: '280px', height: '280px', opacity: 0.08, pointerEvents: 'none' }}>
-          <img src="/ornament/circular-tra.svg" alt="" style={{ width: '100%', height: '100%' }} />
-        </div>
+      <div className={`container ${styles.content}`}>
+        <WorkspaceModules modules={modules} active={activeTab} onSelect={selectModule} loading={loading} />
 
-        <div className="container" style={{ position: 'relative', zIndex: 10 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem' }}>
+        <section className={styles.workPanel} id="workspace-module" aria-labelledby="workspace-module-title">
+          <header className={styles.moduleHeading}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
-                <div className="title-fill title-fill--gold" style={{ marginBottom: 0 }}>
-                  <div className="title-fill__icon">
-                    <img src="/ornament/flower-ora.svg" alt="" />
-                  </div>
-                  <span className="title-fill__text">
-                    {isAdmin ? 'Konsol Administrator Sistem' : 'Konsol Pegawai Program Studi'}
-                  </span>
-                </div>
-                <span style={{ fontSize: '0.78rem', backgroundColor: 'rgba(255,255,255,0.15)', color: '#ffffff', padding: '0.25rem 0.75rem', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <UserCheck size={13} style={{ color: '#86efac' }} />
-                  <span>{session?.user?.name || 'Pengelola Vokasi'} ({session?.user?.role})</span>
-                </span>
-                {isPegawai && (
-                  <span style={{ fontSize: '0.78rem', backgroundColor: '#0284c7', color: '#ffffff', padding: '0.25rem 0.75rem', borderRadius: '6px', fontWeight: 700 }}>
-                    Penugasan: {pegawaiProdi}
-                  </span>
-                )}
-              </div>
-
-              <h1 style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.35rem)', color: '#ffffff', fontWeight: 800, marginBottom: '0.45rem', letterSpacing: '-0.02em' }}>
-                Panel Manajemen Data Kemahasiswaan
-                <UsuMotion variant="pixel-sec2" size="hero" />
-              </h1>
-              <p style={{ fontSize: '0.95rem', color: 'rgba(255, 255, 255, 0.88)', maxWidth: '680px', lineHeight: 1.6 }}>
-                {isPegawai
-                  ? `Pengelolaan basis data khusus Program Studi ${pegawaiProdi}. Seluruh hak akses dibatasi sesuai prinsip Data-Level Access Control.`
-                  : 'Pusat administrasi terintegrasi Fakultas Vokasi USU: kelola seluruh modul, 21 Program Studi, sinkronisasi kegiatan DIRPP/Ditmawa/DitPLM, dan pengaturan hak akses pengguna.'}
-              </p>
+              <h2 id="workspace-module-title">{selectedModule.label}</h2>
+              <p>{selectedModule.detail}</p>
             </div>
-
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <button
-                onClick={() => setSuratGeneratorOpen(true)}
-                className="btn btn-gold btn-sm"
-                title="Buka Generator Surat Mahasiswa Resmi"
-              >
-                <FileText size={15} />
-                <span>Generator Surat (.docx)</span>
-              </button>
-
-              {isAdmin && (
-                <button
-                  onClick={() => setResetConfirmOpen(true)}
-                  className="btn btn-outline-white btn-sm"
-                  title="Sinkronkan ulang basis data ke dataset bawaan"
-                >
-                  <RotateCcw size={15} />
-                  <span>Reset Seed Data</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => signOut({ callbackUrl: '/' })}
-                className="btn btn-sm btn-danger"
-                style={{ padding: '0.5rem 0.9rem' }}
-              >
-                <LogOut size={15} />
-                <span>Keluar Sesi</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Tabs Container */}
-      <div className="container" style={{ marginTop: '2rem' }}>
-        {isPegawai && (
-          <div
-            style={{
-              padding: '0.75rem 1.25rem',
-              backgroundColor: '#eff6ff',
-              borderRadius: '12px',
-              border: '1px solid #bfdbfe',
-              color: '#1e40af',
-              fontSize: '0.85rem',
-              marginBottom: '1.25rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Lock size={16} />
-              <span>
-                <strong>Akses Terikat Prodi:</strong> Anda memiliki wewenang untuk melihat, menambahkan, dan mengedit data mahasiswa, beasiswa, prestasi, dan alumni khusus untuk <strong>{pegawaiProdi}</strong>.
-              </span>
-            </div>
-            <span style={{ fontSize: '0.75rem', backgroundColor: '#dbeafe', color: '#1e40af', padding: '0.2rem 0.6rem', borderRadius: '6px', fontWeight: 700 }}>
-              Data-Level Access Control Aktif
-            </span>
-          </div>
-        )}
-
-        <div className="tabs-container usu-module-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap' }}>
-          <button
-            className={`tab-btn ${activeTab === 'beasiswa' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('beasiswa'); setSearchQuery(''); setPage(1); }}
-          >
-            <GraduationCap size={18} />
-            <span>Beasiswa ({filteredBeasiswa.length})</span>
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'prestasi' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('prestasi'); setSearchQuery(''); setPage(1); }}
-          >
-            <Award size={18} />
-            <span>Mahasiswa Berprestasi ({filteredPrestasi.length})</span>
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'tracer' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('tracer'); setSearchQuery(''); setPage(1); }}
-          >
-            <Briefcase size={18} />
-            <span>Tracer Study ({filteredTracer.length})</span>
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'kegiatan' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('kegiatan'); setSearchQuery(''); setPage(1); }}
-          >
-            <Calendar size={18} />
-            <span>Kegiatan & Agenda ({filteredKegiatan.length})</span>
-          </button>
-          {isAdmin && (
-            <button
-              className={`tab-btn ${activeTab === 'users' ? 'active' : ''}`}
-              onClick={() => { setActiveTab('users'); setSearchQuery(''); setPage(1); }}
-              style={{ backgroundColor: activeTab === 'users' ? '#fef3c7' : 'transparent', color: activeTab === 'users' ? '#b45309' : undefined }}
-            >
-              <Users size={18} />
-              <span>Hak Akses & Pengguna ({usersList.length})</span>
-            </button>
-          )}
-        </div>
-
+            <SectionMotion key={selectedModule.id} scene={selectedModule.scene} />
+          </header>
         {/* Actions & Filters Console */}
         <div className="card usu-filter-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem', paddingBottom: '1.25rem', borderBottom: '1px solid var(--border-subtle)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <span className="badge badge-green" style={{ fontSize: '0.85rem', padding: '0.35rem 0.75rem' }}>
-                <Filter size={14} style={{ marginRight: '4px' }} />
-                Kelola Modul: {
-                  activeTab === 'beasiswa' ? 'Penerimaan Beasiswa' :
-                  activeTab === 'prestasi' ? 'Prestasi Mahasiswa' :
-                  activeTab === 'tracer' ? 'Bank Data Alumni' :
-                  activeTab === 'kegiatan' ? 'Kegiatan Resmi (DIRPP/Ditmawa/DitPLM)' : 'Hak Akses Pengguna'
-                }
-              </span>
-            </div>
+            <h3 className={styles.filterLabel}>Filter &amp; tindakan</h3>
 
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
               {activeTab === 'kegiatan' && (
@@ -1084,7 +970,7 @@ export default function KelolaDataPage() {
               ) : (
                 <span>(total data)</span>
               )}
-              <UsuMotion variant="stripe-pri" size="small" />
+              <SectionMotion scene="records" size="small" />
             </div>
             {isFilterActive && (
               <span style={{ color: '#b45309', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -1427,7 +1313,7 @@ export default function KelolaDataPage() {
                     <tr>
                       <th style={{ width: '50px' }}>No</th>
                       <th>Pengguna</th>
-                      <th>NIM Resmi</th>
+                      <th>NIP / NIM</th>
                       <th>Tanggal Lahir</th>
                       <th>Peran & Kategori</th>
                       <th>Program Studi Penugasan</th>
@@ -1468,7 +1354,7 @@ export default function KelolaDataPage() {
                           </td>
                           <td>
                             <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.85rem', color: '#0f172a' }}>
-                              {user.nim || user.username || '-'}
+                              {(user.role === 'MAHASISWA' ? user.nim : user.nip) || '—'}
                             </span>
                           </td>
                           <td style={{ fontSize: '0.825rem', fontFamily: 'monospace' }}>
@@ -1585,6 +1471,7 @@ export default function KelolaDataPage() {
             )}
           </div>
         )}
+        </section>
       </div>
 
       {/* Universal Dynamic Form Modal (Create / Edit) */}

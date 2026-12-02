@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {
   Search,
   ExternalLink,
-  Play,
   FileText,
   Video,
   Layers,
@@ -393,150 +392,6 @@ export default function LayananPkkPage() {
                     e.currentTarget.style.borderColor = '#e2e8f0';
                   }}
                 >
-                  {/* Top Thumbnail Section (Direct External Link) */}
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={`Buka tutorial: ${item.judul} (Tab Baru)`}
-                    aria-label={`Buka tutorial ${item.judul}`}
-                    style={{
-                      position: 'relative',
-                      width: '100%',
-                      height: '190px',
-                      backgroundColor: '#0f172a',
-                      overflow: 'hidden',
-                      display: 'block',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    {isYouTube ? (
-                      /* YouTube Thumbnail with Play Button */
-                      <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-                        <img
-                          src={item.thumbnail}
-                          alt={item.judul}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.88 }}
-                          loading="lazy"
-                        />
-                        <div
-                          style={{
-                            position: 'absolute',
-                            inset: 0,
-                            background: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 100%)',
-                          }}
-                        />
-
-                        {/* YouTube Brand Badge */}
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: '12px',
-                            left: '12px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '0.35rem',
-                            backgroundColor: 'rgba(0, 0, 0, 0.75)',
-                            backdropFilter: 'blur(4px)',
-                            padding: '0.25rem 0.6rem',
-                            borderRadius: '6px',
-                            color: '#ffffff',
-                            fontSize: '0.72rem',
-                            fontWeight: 700,
-                          }}
-                        >
-                          <YouTubeBrandIcon size={14} />
-                          <span>YouTube Video</span>
-                        </div>
-
-                        {/* Center Play Icon Badge (Direct Link) */}
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            width: '52px',
-                            height: '52px',
-                            borderRadius: '50%',
-                            backgroundColor: 'rgba(239, 68, 68, 0.95)',
-                            color: '#ffffff',
-                            border: '2px solid rgba(255, 255, 255, 0.8)',
-                            boxShadow: '0 4px 16px rgba(239, 68, 68, 0.45)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            transition: 'all 0.2s ease',
-                          }}
-                        >
-                          <Play size={20} style={{ marginLeft: '3px', fill: '#ffffff' }} />
-                        </div>
-                      </div>
-                    ) : (
-                      /* Google Drive Document Thumbnail Banner */
-                      <div
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          background: 'linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0284c7 100%)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          position: 'relative',
-                          color: '#ffffff',
-                          padding: '1.5rem',
-                        }}
-                      >
-                        {/* Google Drive Brand Badge */}
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: '12px',
-                            left: '12px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '0.35rem',
-                            backgroundColor: 'rgba(0, 0, 0, 0.35)',
-                            backdropFilter: 'blur(4px)',
-                            padding: '0.25rem 0.6rem',
-                            borderRadius: '6px',
-                            color: '#ffffff',
-                            fontSize: '0.72rem',
-                            fontWeight: 700,
-                          }}
-                        >
-                          <GoogleDriveBrandIcon size={14} />
-                          <span>Google Drive Document</span>
-                        </div>
-
-                        {/* Document Icon & Pattern */}
-                        <div
-                          style={{
-                            width: '56px',
-                            height: '56px',
-                            borderRadius: '12px',
-                            backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                            border: '1.5px solid rgba(255, 255, 255, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            marginBottom: '0.5rem',
-                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                          }}
-                        >
-                          <FileText size={28} style={{ color: '#ffffff' }} />
-                        </div>
-                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#f0f9ff', letterSpacing: '0.02em' }}>
-                          Dokumen Panduan Resmi
-                        </span>
-                        <span style={{ fontSize: '0.75rem', color: '#bae6fd', marginTop: '2px' }}>
-                          Format Berkas Google Drive / PDF
-                        </span>
-                      </div>
-                    )}
-                  </a>
-
                   {/* Body Content */}
                   <div style={{ padding: '1.5rem', flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
                     {/* Category Tag */}
@@ -579,31 +434,12 @@ export default function LayananPkkPage() {
                         fontSize: '0.86rem',
                         color: 'var(--text-light)',
                         lineHeight: 1.55,
-                        marginBottom: '1.25rem',
+                        margin: 0,
                         flexGrow: 1,
                       }}
                     >
                       {item.deskripsi}
                     </p>
-
-                    {/* Tags List */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '1.25rem' }}>
-                      {item.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          style={{
-                            fontSize: '0.7rem',
-                            color: '#64748b',
-                            backgroundColor: '#f1f5f9',
-                            padding: '0.15rem 0.5rem',
-                            borderRadius: '4px',
-                            fontWeight: 500,
-                          }}
-                        >
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
                   {/* Footer Action Bar */}
@@ -646,7 +482,7 @@ export default function LayananPkkPage() {
                       }}
                       title={`Buka panduan resmi di ${isYouTube ? 'YouTube' : 'Google Drive'} (Tab Baru)`}
                     >
-                      <span>Lihat Tutorial</span>
+                      <span>{isYouTube ? 'Tonton Tutorial' : 'Buka Dokumen'}</span>
                       <ExternalLink size={14} />
                     </a>
                   </div>

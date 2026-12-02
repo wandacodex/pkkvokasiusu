@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import {
   PIMPINAN_BIDANG,
   STAF_BIDANG,
@@ -120,6 +120,89 @@ function OrganizationChart({ studyGroups }) {
   );
 }
 
+function GroupPhotoGallery() {
+  const { judul, keterangan, fotoUrls } = FOTO_BERSAMA_BIDANG;
+  const viewport = useRef(null);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const photoCount = fotoUrls.length;
+
+  function showPhoto(index) {
+    viewport.current.scrollTo({ left: index * viewport.current.clientWidth });
+  }
+
+  function updateActivePhoto(event) {
+    const { scrollLeft, clientWidth } = event.currentTarget;
+    if (clientWidth) {
+      const index = Math.round(scrollLeft / clientWidth);
+      setActivePhoto(Math.min(photoCount - 1, Math.max(0, index)));
+    }
+  }
+
+  return (
+    <section className={styles.groupPhoto}>
+      <h2>{judul}<UsuMotion variant="plusx-sec2" /></h2>
+      {photoCount > 0 ? (
+        <figure>
+          <div
+            className={styles.groupSlides}
+            ref={viewport}
+            onScroll={updateActivePhoto}
+            role="group"
+            aria-label="Galeri foto bersama"
+            tabIndex={0}
+          >
+            {fotoUrls.map((url, index) => (
+              <div className={styles.groupSlide} key={url} aria-hidden={index !== activePhoto}>
+                <img
+                  src={url}
+                  alt={`${judul}, foto ${index + 1}`}
+                  width={1920}
+                  height={1280}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            ))}
+          </div>
+          {photoCount > 1 && (
+            <div className={styles.groupControls} role="group" aria-label="Kontrol foto bersama">
+              <button
+                type="button"
+                aria-label="Foto sebelumnya"
+                onClick={() => showPhoto((activePhoto - 1 + photoCount) % photoCount)}
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              {fotoUrls.map((url, index) => (
+                <button
+                  key={url}
+                  type="button"
+                  aria-label={`Tampilkan foto ${index + 1}`}
+                  aria-current={index === activePhoto ? 'true' : undefined}
+                  onClick={() => showPhoto(index)}
+                >
+                  {index + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-label="Foto berikutnya"
+                onClick={() => showPhoto((activePhoto + 1) % photoCount)}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+              <span className={styles.srOnly} role="status">Foto {activePhoto + 1} dari {photoCount}</span>
+            </div>
+          )}
+          <figcaption>{keterangan}</figcaption>
+        </figure>
+      ) : (
+        <p>Foto bersama belum tersedia.</p>
+      )}
+    </section>
+  );
+}
+
 export default function StrukturOrganisasiPage() {
   const [activeTab, setActiveTab] = useState('semua');
   const [searchQuery, setSearchQuery] = useState('');
@@ -232,17 +315,7 @@ export default function StrukturOrganisasiPage() {
           </div>
         )}
 
-        <section className={styles.groupPhoto}>
-          <h2>{FOTO_BERSAMA_BIDANG.judul}<UsuMotion variant="plusx-sec2" /></h2>
-          {FOTO_BERSAMA_BIDANG.fotoUrl ? (
-            <figure>
-              <img src={FOTO_BERSAMA_BIDANG.fotoUrl} alt={FOTO_BERSAMA_BIDANG.judul} loading="lazy" />
-              <figcaption>{FOTO_BERSAMA_BIDANG.keterangan}</figcaption>
-            </figure>
-          ) : (
-            <p>Foto bersama belum tersedia.</p>
-          )}
-        </section>
+        <GroupPhotoGallery />
       </div>
     </div>
   );

@@ -148,36 +148,33 @@ function ExternalLinks() {
 }
 
 function AccountActions({ user, onNavigate }) {
-  const student = user?.role === 'MAHASISWA';
+  if (!user) {
+    return (
+      <Link href="/login" className={styles.primary} onClick={onNavigate}>
+        <LogIn size={16} aria-hidden="true" />Masuk
+      </Link>
+    );
+  }
+
+  const student = user.role === 'MAHASISWA';
   const accountLink = student ? '/mahasiswa/dashboard' : '/kelola';
-  const accountLabel = student ? 'Portal Mahasiswa' : user?.role === 'ADMIN' ? 'Panel Admin' : 'Panel Prodi';
+  const accountLabel = student ? 'Portal Mahasiswa' : user.role === 'ADMIN' ? 'Panel Admin' : 'Panel Prodi';
   const AccountIcon = student ? GraduationCap : Database;
 
   return (
     <>
-      <Link href="/surat" className={styles.secondary} onClick={onNavigate}>
-        <FileText size={16} aria-hidden="true" />Ajukan Surat
+      <Link href={accountLink} className={styles.primary} onClick={onNavigate}
+        title={user.prodi ? `${accountLabel} · ${user.prodi}` : accountLabel}>
+        <AccountIcon size={16} aria-hidden="true" />{accountLabel}
       </Link>
-      {user ? (
-        <>
-          <Link href={accountLink} className={styles.primary} onClick={onNavigate}
-            title={user.prodi ? `${accountLabel} · ${user.prodi}` : accountLabel}>
-            <AccountIcon size={16} aria-hidden="true" />{accountLabel}
-          </Link>
-          <button className={styles.signOut} type="button" aria-label="Keluar akun"
-            title={user.name ? `Keluar dari akun ${user.name}` : 'Keluar akun'}
-            onClick={() => {
-              onNavigate();
-              signOut({ callbackUrl: '/' });
-            }}>
-            <LogOut size={17} aria-hidden="true" /><span>Keluar</span>
-          </button>
-        </>
-      ) : (
-        <Link href="/login" className={styles.primary} onClick={onNavigate}>
-          <LogIn size={16} aria-hidden="true" />Masuk
-        </Link>
-      )}
+      <button className={styles.signOut} type="button" aria-label="Keluar akun"
+        title={user.name ? `Keluar dari akun ${user.name}` : 'Keluar akun'}
+        onClick={() => {
+          onNavigate();
+          signOut({ callbackUrl: '/' });
+        }}>
+        <LogOut size={17} aria-hidden="true" /><span>Keluar</span>
+      </button>
     </>
   );
 }

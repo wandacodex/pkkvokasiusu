@@ -6,6 +6,7 @@ const rateLimits = new Map();
 // Rate limiting configuration per endpoint type
 const CONFIG = {
   auth: { limit: 15, windowMs: 60 * 1000 },          // 15 req / 1 min for auth attempts (prevents brute-force)
+  directory: { limit: 30, windowMs: 60 * 1000 },
   suratPost: { limit: 15, windowMs: 5 * 60 * 1000 },    // 15 submissions / 5 min (prevents letter spam)
   suratGet: { limit: 60, windowMs: 60 * 1000 },        // 60 queries / 1 min (prevents scraping)
   seed: { limit: 5, windowMs: 60 * 1000 },             // 5 req / 1 min
@@ -65,6 +66,9 @@ export function middleware(req) {
     if (pathname.startsWith('/api/auth')) {
       rule = CONFIG.auth;
       ruleKey = `auth:${ip}`;
+    } else if (pathname === '/api/nip-check' && method === 'POST') {
+      rule = CONFIG.directory;
+      ruleKey = 'directory:' + ip;
     } else if (pathname === '/api/surat') {
       if (method === 'POST') {
         rule = CONFIG.suratPost;

@@ -339,7 +339,7 @@
 
 .portraitImage {
   object-fit: cover;
-  object-position: center 34%;
+  object-position: center top;
 }
 
 .initials {
@@ -576,11 +576,79 @@
   margin: 0;
 }
 
-.groupPhoto img {
+.groupSlides {
+  display: flex;
+  aspect-ratio: 3 / 2;
+  margin-block: 0.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  border-radius: var(--usu-radius-control);
+  background: var(--usu-surface);
+}
+
+.groupSlides::-webkit-scrollbar {
+  display: none;
+}
+
+.groupSlide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.groupSlide img {
   display: block;
   width: 100%;
-  height: auto;
-  margin-block: 0.75rem;
+  height: 100%;
+  object-fit: contain;
+}
+
+.groupControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.groupControls button {
+  display: grid;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--usu-border);
+  border-radius: var(--usu-radius-control);
+  background: var(--usu-canvas);
+  color: var(--usu-brand-deep);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.groupControls button:hover {
+  background: var(--usu-surface);
+}
+
+.groupControls button[aria-current='true'] {
+  border-color: var(--usu-brand);
+  background: var(--usu-brand);
+  color: var(--usu-on-brand);
+}
+
+.groupSlides:focus-visible,
+.groupControls button:focus-visible {
+  outline: 2px solid var(--usu-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .groupSlides {
+    scroll-behavior: auto;
+  }
 }
 
 @media (max-width: 37.5rem) {

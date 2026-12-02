@@ -8,8 +8,8 @@ export const authOptions = {
       id: 'credentials',
       name: 'Portal Masuk Vokasi USU',
       credentials: {
-        username: { label: 'Username / Email / NIM / NIP', type: 'text', placeholder: 'NIM, NIP, atau Email resmi USU' },
-        password: { label: 'Password', type: 'password' },
+        username: { label: 'NIP', type: 'text', placeholder: 'NIP admin atau pegawai' },
+        password: { label: 'Tanggal lahir atau kata sandi', type: 'password' },
       },
       async authorize(credentials) {
         const { username, password } = credentials || {};

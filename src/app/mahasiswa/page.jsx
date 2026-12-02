@@ -10,12 +10,12 @@ export default function MahasiswaRootPage() {
   const { data: session, status } = useSession();
 
   useEffect(() => {
-    if (status === 'authenticated') {
+    if (status === 'authenticated' && session?.user?.role === 'MAHASISWA') {
       router.replace('/mahasiswa/dashboard');
-    } else if (status === 'unauthenticated') {
-      router.replace('/login');
+    } else if (status !== 'loading') {
+      router.replace('/');
     }
-  }, [status, router]);
+  }, [status, session, router]);
 
   return (
     <div className="usu-redirect-status" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

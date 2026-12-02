@@ -14,6 +14,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import UsuMotion from '@/src/components/UsuMotion';
+import SectionMotion from '@/src/components/SectionMotion';
 
 export default function HeroBanner() {
   const heroRef = useRef(null);
@@ -21,7 +22,8 @@ export default function HeroBanner() {
   const bentoRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
+    const motion = gsap.matchMedia(heroRef);
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       tl.from(leftColRef.current, {
@@ -30,16 +32,16 @@ export default function HeroBanner() {
         duration: 0.8,
       });
 
-      if (bentoRef.current && typeof window !== 'undefined' && window.innerWidth >= 992) {
+      if (bentoRef.current && getComputedStyle(bentoRef.current).display !== 'none') {
         tl.from(bentoRef.current, {
           x: 30,
           opacity: 0,
           duration: 0.8,
         }, '-=0.5');
       }
-    }, heroRef);
+    });
 
-    return () => ctx.revert();
+    return () => motion.revert();
   }, []);
 
   const institutionalHighlights = [
@@ -144,6 +146,7 @@ export default function HeroBanner() {
               }}
             >
               <span>&ldquo;Ahli Berkarya, Siap Menginspirasi&rdquo;</span>
+              <SectionMotion scene="portal" size="small" />
             </div>
 
             {/* Slogan & Description */}
@@ -265,7 +268,7 @@ export default function HeroBanner() {
                 }}
               >
                 <img
-                  src="https://konten.usu.ac.id/storage/year/2025-01/satker/885/statis/fasilitas/IMG_1208.webp"
+                  src="/assets/codestudio-vokasi.webp"
                   alt="Aktivitas belajar di ruang CodeStudio Fakultas Vokasi USU"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
@@ -300,7 +303,7 @@ export default function HeroBanner() {
                 }}
               >
                 <img
-                  src="https://konten.usu.ac.id/storage/year/2025-03/satker/885/statis/fasilitas/IMG_1522.webp"
+                  src="/assets/aula-vokasi.webp"
                   alt="Tampak Luar Aula Fakultas Vokasi USU"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />

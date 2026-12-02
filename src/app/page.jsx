@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import HeroBanner from '@/src/components/HeroBanner';
 import { TEMPLATE_SURAT, INITIAL_PRESTASI } from '@/src/lib/mockData';
-import UsuMotion from '@/src/components/UsuMotion';
+import SectionMotion from '@/src/components/SectionMotion';
 
 export default function HomePage() {
   const [stats, setStats] = useState({
@@ -302,7 +302,7 @@ export default function HomePage() {
                 </div>
                 <h2 style={{ fontSize: 'clamp(1.25rem, 2.5vw, 1.5rem)', color: 'var(--usu-brand)', fontWeight: 700, marginBottom: '0.35rem' }}>
                   Koleksi Template Surat Permohonan Mahasiswa
-                  <UsuMotion variant="stripe-pri" />
+                  <SectionMotion scene="documents" size="small" />
                 </h2>
                 <p style={{ fontSize: '0.9rem', color: 'var(--usu-text-secondary)', margin: 0, maxWidth: '68ch' }}>
                   Pilih keperluan administrasi akademik atau magang Anda untuk mengisi formulir daring terstruktur dan mengunduh format surat resmi langsung di halaman layanan surat.
@@ -421,7 +421,7 @@ export default function HomePage() {
             </div>
             <h2 style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.25rem)', color: 'var(--usu-brand)', marginBottom: '0.85rem', fontWeight: 700 }}>
               Layanan Utama Mahasiswa & Alumni
-              <UsuMotion variant="burger-sec" />
+              <SectionMotion scene="services" size="small" />
             </h2>
             <p style={{ color: 'var(--usu-text-secondary)', fontSize: '0.95rem', lineHeight: 1.65 }}>
               Akses cepat dan terintegrasi untuk kebutuhan administrasi akademik, direktori beasiswa, rekognisi mahasiswa berprestasi, dan evaluasi capaian karir lulusan.
@@ -739,7 +739,7 @@ export default function HomePage() {
               </div>
               <h2 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--usu-brand)', margin: '0 0 0.5rem', letterSpacing: '-0.02em' }}>
                 Warta & Berita Terkini
-                <UsuMotion variant="pixel-sec2" />
+                <SectionMotion scene="news" size="small" />
               </h2>
               <p style={{ fontSize: '0.925rem', color: 'var(--usu-text-secondary)', margin: 0, maxWidth: '640px' }}>
                 Informasi dan rilis pers resmi yang disinkronisasi langsung dari sistem publikasi utama Universitas Sumatera Utara & Fakultas Vokasi USU.
@@ -972,7 +972,7 @@ export default function HomePage() {
                   </div>
                   <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: '0 0 0.25rem', letterSpacing: '-0.01em' }}>
                     Kegiatan & Informasi Resmi
-                    <UsuMotion variant="flower-tra" />
+                    <SectionMotion scene="events" size="small" />
                   </h3>
                   <p style={{ fontSize: '0.85rem', color: 'var(--usu-text-secondary)', margin: 0 }}>
                     Agenda event, edaran resmi, ormawa, dan beasiswa vokasi.usu.ac.id & satker USU
@@ -1191,7 +1191,7 @@ export default function HomePage() {
                   </div>
                   <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--usu-brand)', margin: '0 0 0.25rem', letterSpacing: '-0.01em' }}>
                     Agenda & Kalender Akademik
-                    <UsuMotion variant="circular-tra" />
+                    <SectionMotion scene="calendar" size="small" />
                   </h3>
                   <p style={{ fontSize: '0.85rem', color: 'var(--usu-text-secondary)', margin: 0 }}>
                     Jadwal perkuliahan, UTS, UAS, dan wisuda resmi USU
@@ -1383,7 +1383,7 @@ export default function HomePage() {
               </div>
               <h2 style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.25rem)', color: 'var(--usu-brand)', fontWeight: 700 }}>
                 Torehan Prestasi Mahasiswa Vokasi
-                <UsuMotion variant="flower-sec2" />
+                <SectionMotion scene="achievement" size="small" />
               </h2>
               <p style={{ color: 'var(--usu-text-secondary)', fontSize: '0.95rem', margin: 0, maxWidth: '68ch' }}>
                 Dedikasi dan rekam jejak capaian membanggakan mahasiswa Fakultas Vokasi USU dalam kompetisi terapan Wilayah, Nasional, dan Internasional.
@@ -1552,7 +1552,7 @@ export default function HomePage() {
 
               <h2 style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.1rem)', color: '#ffffff', fontWeight: 700, marginBottom: '0.5rem' }}>
                 21 Program Studi Terapan Fakultas Vokasi USU
-                <UsuMotion variant="circle-sec2" />
+                <SectionMotion scene="alumni" size="small" />
               </h2>
 
               <p style={{ color: '#e0ebe4', fontSize: '0.925rem', lineHeight: 1.65 }}>

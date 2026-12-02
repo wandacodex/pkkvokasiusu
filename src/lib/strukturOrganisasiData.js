@@ -4,8 +4,14 @@
  * Fakultas Vokasi Universitas Sumatera Utara
  */
 
+const FOLDER_FOTO_STRUKTUR = '/data/FOTO%20STRUKTUR%20ORGANISASI';
+
+function fotoPotret(namaFile) {
+  return `${FOLDER_FOTO_STRUKTUR}/potret-kartu/${encodeURIComponent(namaFile)}`;
+}
+
 function fotoStruktur(namaFile) {
-  return `/data/FOTO%20STRUKTUR%20ORGANISASI/${encodeURIComponent(namaFile)}`;
+  return `${FOLDER_FOTO_STRUKTUR}/${encodeURIComponent(namaFile)}`;
 }
 
 export const PIMPINAN_BIDANG = [
@@ -16,17 +22,17 @@ export const PIMPINAN_BIDANG = [
     peran: 'Wakil Dekan I',
     kategori: 'Pimpinan Fakultas',
     tingkat: 1,
-    fotoUrl: fotoStruktur('Dr. Solahuddin Nasution, S.E.,M.SP.webp'),
+    fotoUrl: fotoPotret('Dr. Solahuddin Nasution, S.E.,M.SP.webp'),
     deskripsi: 'Memimpin koordinasi dan pelaksanaan kebijakan tridharma perguruan tinggi di bidang pendidikan, pembinaan kemahasiswaan, prestasi, serta kealumnian Fakultas Vokasi USU.'
   },
   {
     id: 'pimpinan-manajer',
-    nama: 'Ummi Salamah Nasution',
+    nama: 'Ummi Salamah Nasution S.Kom',
     jabatan: 'Manajer Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     peran: 'Manajer Bidang',
     kategori: 'Manajemen Bidang',
     tingkat: 2,
-    fotoUrl: fotoStruktur('Ummi Salamah Nasution.webp'),
+    fotoUrl: fotoPotret('Ummi Salamah Nasution S.Kom.webp'),
     deskripsi: 'Mengelola operasional harian layanan administrasi akademik, beasiswa, organisasi kemahasiswaan, pelaporan prestasi, dan program penguatan karir alumni.'
   }
 ];
@@ -37,56 +43,56 @@ export const STAF_BIDANG = [
     nama: 'Wanda Annisa Lubis, SE',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Wanda Annisa Lubis S.E.webp')
+    fotoUrl: fotoPotret('Wanda Annisa Lubis S.E.webp')
   },
   {
     id: 'staf-bidang-02',
     nama: 'Kiki Riski Ramadhani, S.E',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Kiki Riski Ramadhani, S.E.webp')
+    fotoUrl: fotoPotret('Kiki Riski Ramadhani, S.E.webp')
   },
   {
     id: 'staf-bidang-03',
     nama: 'Elida Rambe S.Pd',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Elida Rambe S.Pd.webp')
+    fotoUrl: fotoPotret('Elida Rambe S.Pd.webp')
   },
   {
     id: 'staf-bidang-04',
     nama: 'Hari Murti',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Hari Murti.webp')
+    fotoUrl: fotoPotret('Hari Murti.webp')
   },
   {
     id: 'staf-bidang-05',
     nama: 'Rizki Ananda Siregar Amd.Par',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Rizki Ananda Siregar Amd.Par.webp')
+    fotoUrl: fotoPotret('Rizki Ananda Siregar Amd.Par.webp')
   },
   {
     id: 'staf-bidang-06',
     nama: 'Rizky Ihsan Nasution S.E',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Rizky Ihsan Nasution S.E.webp')
+    fotoUrl: fotoPotret('Rizky Ihsan Nasution S.E.webp')
   },
   {
     id: 'staf-bidang-07',
     nama: 'Atifah Junita S.E',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Atifah Junita S.E.webp')
+    fotoUrl: fotoPotret('Atifah Junita S.E.webp')
   },
   {
     id: 'staf-bidang-08',
     nama: 'Pesta Natalisda Simanjuntak S.H',
     jabatan: 'Staf Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
     unit: 'Fakultas Vokasi USU',
-    fotoUrl: fotoStruktur('Pesta Natalisda Simanjuntak S.H.webp')
+    fotoUrl: fotoPotret('Pesta Natalisda Simanjuntak S.H.webp')
   }
 ];
 
@@ -98,7 +104,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D4',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D4 Statistika',
-    fotoUrl: fotoStruktur('Budi Muliadi.webp')
+    fotoUrl: fotoPotret('Budi Muliadi.webp')
   },
   {
     id: 'staf-prodi-02',
@@ -107,7 +113,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D3',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D3 Perpustakaan',
-    fotoUrl: fotoStruktur('Karin Dira Amira S.Psi.webp')
+    fotoUrl: fotoPotret('Karin Dira Amira S.Psi.webp')
   },
   {
     id: 'staf-prodi-03',
@@ -116,7 +122,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D3',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D3 Teknik Informatika',
-    fotoUrl: fotoStruktur('Dewi Permatasari S.E.webp')
+    fotoUrl: fotoPotret('Dewi Permatasari S.E.webp')
   },
   {
     id: 'staf-prodi-04',
@@ -125,7 +131,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D4',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D4 Akuntansi Sektor Publik',
-    fotoUrl: fotoStruktur('Nurul Juliani S.Si.webp')
+    fotoUrl: fotoPotret('Nurul Juliani S.Si.webp')
   },
   {
     id: 'staf-prodi-05',
@@ -134,7 +140,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D4',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D4 Perbankan dan Keuangan',
-    fotoUrl: fotoStruktur('Anggi Damira S.Kom.webp')
+    fotoUrl: fotoPotret('Anggi Damira S.Kom.webp')
   },
   {
     id: 'staf-prodi-06',
@@ -143,7 +149,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D3',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D3 Bahasa Inggris',
-    fotoUrl: fotoStruktur('Ade Irma Suryani Rangkuti A.Md.webp')
+    fotoUrl: fotoPotret('Ade Irma Suryani Rangkuti A.Md.webp')
   },
   {
     id: 'staf-prodi-07',
@@ -152,7 +158,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D4',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D4 Manajemen Bisnis Pariwisata',
-    fotoUrl: fotoStruktur('Kartika Putri Sanjoko A.Md.webp')
+    fotoUrl: fotoPotret('Kartika Putri Sanjoko A.Md.webp')
   },
   {
     id: 'staf-prodi-08',
@@ -161,7 +167,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D4',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D4 Teknologi Rekayasa Instrumentasi',
-    fotoUrl: fotoStruktur('Annisa Amanda Putri Amd.T.webp')
+    fotoUrl: fotoPotret('Annisa Amanda Putri Amd.T.webp')
   },
   {
     id: 'staf-prodi-09',
@@ -170,7 +176,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D3',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D3 Analis Farmasi dan Makanan',
-    fotoUrl: fotoStruktur('apt. Firdha Sekar Rahayu S.Farm.webp')
+    fotoUrl: fotoPotret('apt. Firdha Sekar Rahayu S.Farm.webp')
   },
   {
     id: 'staf-prodi-10',
@@ -179,7 +185,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D3',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D3 Perpajakan',
-    fotoUrl: fotoStruktur('Firman Logos Tarigan A.Md.webp')
+    fotoUrl: fotoPotret('Firman Logos Tarigan A.Md.webp')
   },
   {
     id: 'staf-prodi-11',
@@ -188,7 +194,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D4',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D4 Administrasi Perkantoran Digital',
-    fotoUrl: fotoStruktur('Diah Arief Lestari S.E.webp')
+    fotoUrl: fotoPotret('Diah Arief Lestari S.E.webp')
   },
   {
     id: 'staf-prodi-12',
@@ -197,7 +203,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D4',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D4 Kimia Terapan',
-    fotoUrl: fotoStruktur('Johaidin.webp')
+    fotoUrl: fotoPotret('Johaidin.webp')
   },
   {
     id: 'staf-prodi-13',
@@ -206,7 +212,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D3',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D3 Metrologi dan Instrumentasi',
-    fotoUrl: fotoStruktur('Dian Citra.webp')
+    fotoUrl: fotoPotret('Dian Citra.webp')
   },
   {
     id: 'staf-prodi-14',
@@ -215,7 +221,7 @@ export const STAF_PROGRAM_STUDI = [
     jenjang: 'D3',
     fakultas: 'Fakultas Vokasi',
     jabatan: 'Staf Program Studi D3 Bahasa Jepang',
-    fotoUrl: fotoStruktur('Dwi Damayanti A.Md.webp')
+    fotoUrl: fotoPotret('Dwi Damayanti A.Md.webp')
   }
 ];
 
@@ -223,5 +229,9 @@ export const FOTO_BERSAMA_BIDANG = {
   judul: 'Foto Bersama Bidang Pendidikan, Kemahasiswaan, dan Kealumnian',
   subjudul: 'Fakultas Vokasi Universitas Sumatera Utara',
   keterangan: 'Dokumentasi bersama seluruh jajaran Pimpinan, Manajer, Staf Bidang PKK, serta Staf Program Studi di lingkungan Fakultas Vokasi Universitas Sumatera Utara dalam semangat sinergi melayani civitas akademika dan alumni.',
-  fotoUrl: fotoStruktur('FOTO BERSAMA.webp')
+  fotoUrls: [
+    fotoStruktur('FOTO BERSAMA 1.webp'),
+    fotoStruktur('FOTO BERSAMA 2.webp'),
+    fotoStruktur('FOTO BERSAMA 3.webp')
+  ]
 };

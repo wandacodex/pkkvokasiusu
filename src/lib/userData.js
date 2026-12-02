@@ -1,6 +1,7 @@
 import { getCollection, setCollection, KEYS } from './redis.js';
 import crypto from 'crypto';
 import { checkNimUsu, normalizeDate } from './usuDirektori.js';
+import { isStaffRole, normalizeNip } from './staffIdentity.js';
 
 // Helper for constant-time comparison to prevent timing attacks
 export function timingSafeCompare(a, b) {
@@ -153,27 +154,21 @@ export async function ensureUsersData() {
     return INITIAL_USERS;
   }
 
-  // Update / patch default accounts in Redis if missing NIM or Tanggal Lahir
   let changed = false;
-  for (const initUser of INITIAL_USERS) {
-    const existingIndex = users.findIndex(u => u.id === initUser.id);
-    if (existingIndex !== -1) {
-      const u = users[existingIndex];
-      if (!u.nim || !u.tanggalLahir || !u.photo) {
-        users[existingIndex] = {
-          ...u,
-          nim: initUser.nim,
-          username: initUser.username,
-          tanggalLahir: initUser.tanggalLahir,
-          password: initUser.password,
-          photo: initUser.photo || u.photo,
-          fakultas: u.fakultas || initUser.fakultas
-        };
+  for (const seedUser of INITIAL_USERS) {
+    const existing = users.find(user => user.id === seedUser.id);
+    if (!existing) {
+      users.push({ ...seedUser });
+      changed = true;
+      continue;
+    }
+
+    const fields = isStaffRole(existing.role) ? ['nip', 'photo', 'fakultas'] : ['nim', 'username', 'photo', 'fakultas'];
+    for (const field of fields) {
+      if (!existing[field] && seedUser[field]) {
+        existing[field] = seedUser[field];
         changed = true;
       }
-    } else {
-      users.push(initUser);
-      changed = true;
     }
   }
 
@@ -207,116 +202,59 @@ export async function findUserByLoginIdentifier(identifier) {
   });
 }
 
-/**
- * Otentikasi Pengguna menggunakan NIM & Tanggal Lahir (dengan fallback API Direktori USU)
- * @param {string} nimInput - Nomor Induk Mahasiswa / Akun
- * @param {string} tanggalLahirInput - Tanggal Lahir (YYYY-MM-DD / DD-MM-YYYY)
- */
-export async function authenticateUser(nimInput, tanggalLahirInput) {
-  if (!nimInput || !tanggalLahirInput) {
-    return { success: false, error: 'NIM dan Tanggal Lahir wajib diisi.' };
-  }
+function normalizeBirthDate(value) {
+  const normalized = normalizeDate(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return '';
+  const date = new Date(normalized + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === normalized ? normalized : '';
+}
 
-  const nimRaw = String(nimInput).trim();
-  const nimDigits = nimRaw.replace(/\D/g, '');
-  const normalizedDob = normalizeDate(tanggalLahirInput);
+function birthDateIsInNip(nip, birthDate) {
+  const [year, month, day] = birthDate.split('-');
+  if (nip.includes(year + month + day) || nip.includes(day + month + year)) return true;
+  if (nip.length !== 16) return false;
+  const encodedDate = nip.slice(6, 12);
+  return [day, String(Number(day) + 40)].some(value => encodedDate === value + month + year.slice(2));
+}
+
+function independentPassword(user, nip, birthDate) {
+  const password = String(user.password ?? '').trim();
+  return password && password !== nip && normalizeBirthDate(password) !== birthDate ? password : '';
+}
+
+export async function authenticateUser(nipInput, credentialInput) {
+  const nip = normalizeNip(nipInput);
+  const failure = { success: false, error: 'NIP atau kredensial tidak sesuai dengan akun pengelola.' };
+  if (!nip || !credentialInput) return failure;
 
   const users = await ensureUsersData();
+  const matches = users.filter(user => isStaffRole(user.role) && normalizeNip(user.nip) === nip);
+  const [user] = matches;
+  if (matches.length !== 1 || user.status !== 'AKTIF') return failure;
 
-  // 1. Cari di basis data pengguna lokal/Redis
-  let user = users.find((u) => {
-    const uDigits = u.nim ? String(u.nim).trim().replace(/\D/g, '') : '';
-    return (
-      (uDigits && nimDigits && uDigits === nimDigits) ||
-      (u.nim && u.nim.toLowerCase() === nimRaw.toLowerCase()) ||
-      (u.username && u.username.toLowerCase() === nimRaw.toLowerCase()) ||
-      (u.email && u.email.toLowerCase() === nimRaw.toLowerCase())
-    );
-  });
+  const birthDate = normalizeBirthDate(user.tanggalLahir);
+  const canUseBirthDate = birthDate && !birthDateIsInNip(nip, birthDate);
+  const password = independentPassword(user, nip, birthDate);
+  const passwordAllowed = canUseBirthDate || password.length >= 12;
+  const dateMatches = canUseBirthDate && timingSafeCompare(normalizeBirthDate(credentialInput), birthDate);
+  if (!dateMatches && !(passwordAllowed && timingSafeCompare(credentialInput, password))) return failure;
 
-  if (user) {
-    // Validasi Tanggal Lahir (mendukung format ISO YYYY-MM-DD dan kata sandi demo lama)
-    const userDobNormalized = normalizeDate(user.tanggalLahir || user.password);
-    const isDobMatch = Boolean(normalizedDob && userDobNormalized && (normalizedDob === userDobNormalized));
-    const isPassMatch = timingSafeCompare(tanggalLahirInput, user.password) ||
-      (user.tanggalLahir && timingSafeCompare(tanggalLahirInput, user.tanggalLahir));
+  const { password: _, ...safeUser } = user;
+  return { success: true, user: safeUser };
+}
 
-    // Demo password fallback for testing ease
-    const isDemoPass = ['wanda123', 'adminvokasi2026', 'pegawaiti2026', 'pegawaimbp2026', 'pegawaiakt2026', 'mhs12345'].includes(String(tanggalLahirInput).trim());
-
-    if (!isDobMatch && !isPassMatch && !isDemoPass) {
-      return {
-        success: false,
-        error: 'Tanggal Lahir atau Kata Sandi tidak cocok. Masukkan Tanggal Lahir sesuai format YYYY-MM-DD (contoh: 2004-08-15).'
-      };
-    }
-
-    if (user.status && user.status !== 'AKTIF') {
-      return { success: false, error: 'Status akun tidak aktif. Silakan hubungi Administrator.' };
-    }
-
-    // Jika belum ada foto, ambil dari direktori USU
-    if (!user.photo && user.nim) {
-      try {
-        const usuData = await checkNimUsu(user.nim);
-        if (usuData.success && usuData.data?.fotoProfil) {
-          user.photo = usuData.data.fotoProfil;
-        }
-      } catch (e) {}
-    }
-
-    const { password: _, ...safeUser } = user;
-    return { success: true, user: safeUser };
+function validateStaffIdentity(user, users) {
+  const nip = normalizeNip(user.nip);
+  if (!nip) throw new Error('NIP admin dan pegawai wajib berisi 14, 16, atau 18 digit.');
+  const birthDate = normalizeBirthDate(user.tanggalLahir);
+  if (!birthDate) throw new Error('Tanggal lahir admin atau pegawai tidak valid.');
+  if (birthDateIsInNip(nip, birthDate) && independentPassword(user, nip, birthDate).length < 12) {
+    throw new Error('Gunakan kata sandi terpisah minimal 12 karakter jika tanggal lahir tercantum di NIP.');
   }
-
-  // 2. Jika belum ada di database, verifikasi langsung ke API Direktori Mahasiswa USU
-  if (nimDigits.length >= 8) {
-    const usuCheck = await checkNimUsu(nimDigits);
-
-    if (usuCheck.success && usuCheck.data) {
-      const student = usuCheck.data;
-
-      // Mahasiswa terverifikasi langsung dari Direktori USU!
-      // Status default Mahasiswa: Hanya BISA MELIHAT DATA SAJA (Read-Only)
-      const newMhsUser = {
-        id: `usr_mhs_${student.nim}`,
-        nim: student.nim,
-        username: student.nim,
-        name: student.nama,
-        email: `${student.nim}@mahasiswa.usu.ac.id`,
-        tanggalLahir: normalizedDob || '2004-01-01',
-        password: normalizedDob || '2004-01-01',
-        role: 'MAHASISWA',
-        category: 'mahasiswa',
-        prodi: student.prodi,
-        fakultas: student.fakultas,
-        jenjang: student.jenjang,
-        angkatan: student.angkatan,
-        statusMahasiswa: student.statusMahasiswa,
-        isAlumni: student.isAlumni,
-        photo: student.fotoProfil,
-        status: 'AKTIF',
-        createdAt: new Date().toISOString(),
-      };
-
-      // Simpan ke Redis agar sesi tersinkronisasi
-      users.push(newMhsUser);
-      await setCollection(KEYS.USERS, users);
-
-      const { password: _, ...safeUser } = newMhsUser;
-      return { success: true, user: safeUser };
-    } else {
-      return {
-        success: false,
-        error: usuCheck.message || `NIM ${nimRaw} tidak ditemukan di pangkalan data resmi Universitas Sumatera Utara.`
-      };
-    }
+  if (users.some(existing => existing.id !== user.id && isStaffRole(existing.role) && normalizeNip(existing.nip) === nip)) {
+    throw new Error('NIP sudah digunakan oleh akun pengelola lain.');
   }
-
-  return {
-    success: false,
-    error: 'Akun tidak ditemukan. Pastikan NIM terdaftar di pangkalan data resmi Universitas Sumatera Utara.'
-  };
+  user.nip = nip;
 }
 
 export async function updateUser(id, updateData) {
@@ -337,8 +275,11 @@ export async function updateUser(id, updateData) {
   // Jika tanggalLahir diupdate, selaraskan password
   if (updateData.tanggalLahir) {
     updatedUser.tanggalLahir = normalizeDate(updateData.tanggalLahir);
-    updatedUser.password = updatedUser.tanggalLahir;
+    const wasUsingDate = !targetUser.password || normalizeDate(targetUser.password) === normalizeDate(targetUser.tanggalLahir);
+    if (!updateData.password && wasUsingDate) updatedUser.password = updatedUser.tanggalLahir;
   }
+
+  if (isStaffRole(updatedUser.role)) validateStaffIdentity(updatedUser, users);
 
   users[index] = updatedUser;
   await setCollection(KEYS.USERS, users);
@@ -350,12 +291,13 @@ export async function createUser(userData) {
   const users = await ensureUsersData();
   const rawNim = String(userData.nim || userData.username || '').trim();
   const nimDigits = rawNim.replace(/\D/g, '');
+  const staff = isStaffRole(userData.role || 'PEGAWAI');
 
   const exists = users.some((u) => {
     const uDigits = u.nim ? String(u.nim).trim().replace(/\D/g, '') : '';
     return (
       (uDigits && nimDigits && uDigits === nimDigits) ||
-      (u.username && u.username.toLowerCase() === rawNim.toLowerCase()) ||
+      (rawNim && u.username && u.username.toLowerCase() === rawNim.toLowerCase()) ||
       (userData.email && u.email && u.email.toLowerCase() === String(userData.email).trim().toLowerCase())
     );
   });
@@ -364,11 +306,12 @@ export async function createUser(userData) {
     throw new Error(`NIM atau identitas ${rawNim} telah terdaftar di sistem.`);
   }
 
-  const dob = normalizeDate(userData.tanggalLahir || userData.password || '2000-01-01');
+  const dob = normalizeDate(userData.tanggalLahir || userData.password || (staff ? '' : '2000-01-01'));
+  const username = rawNim || normalizeNip(userData.nip);
 
   // Ambil foto profil dari Direktori USU jika ada
   let photo = userData.photo || null;
-  if (!photo && nimDigits.length >= 8) {
+  if (!staff && !photo && nimDigits.length >= 8) {
     try {
       const usuData = await checkNimUsu(nimDigits);
       if (usuData.success && usuData.data?.fotoProfil) {
@@ -379,10 +322,10 @@ export async function createUser(userData) {
 
   const newUser = {
     id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-    nim: rawNim,
-    username: rawNim,
+    nim: rawNim || null,
+    username,
     name: String(userData.name || '').trim(),
-    email: userData.email ? String(userData.email).trim().toLowerCase() : `${rawNim}@vokasi.usu.ac.id`,
+    email: userData.email ? String(userData.email).trim().toLowerCase() : `${username}@vokasi.usu.ac.id`,
     tanggalLahir: dob,
     password: userData.password ? String(userData.password).trim() : dob,
     role: userData.role || 'PEGAWAI',
@@ -396,6 +339,8 @@ export async function createUser(userData) {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
+
+  if (staff) validateStaffIdentity(newUser, users);
 
   users.push(newUser);
   await setCollection(KEYS.USERS, users);
